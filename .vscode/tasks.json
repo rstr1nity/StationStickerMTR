@@ -2,6 +2,24 @@
   "version": "2.0.0",
   "tasks": [
 {
+  "label": "Fabric 1.20.4: reproduce brush crash",
+  "type": "shell",
+  "command": "./gradlew",
+  "windows": {
+    "command": ".\\gradlew.bat"
+  },
+  "args": [
+    "-p",
+    "repro-1.20.4",
+    "runClient",
+    "--console=plain"
+  ],
+  "options": {
+    "cwd": "${workspaceFolder}/fabric"
+  },
+  "problemMatcher": []
+},
+{
   "label": "Fabric: automatic hot swap",
   "type": "shell",
   "command": "powershell.exe",
