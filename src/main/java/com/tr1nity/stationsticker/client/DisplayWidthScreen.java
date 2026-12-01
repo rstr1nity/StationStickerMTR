@@ -69,7 +69,8 @@ public class DisplayWidthScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+        // Screen.renderBackground changed its signature after 1.20.1; draw the same overlay directly.
+        graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
         graphics.drawCenteredString(font, title, width / 2, height / 2 - 64, 0xFFFFFF);
         super.render(graphics, mouseX, mouseY, partialTick);
     }

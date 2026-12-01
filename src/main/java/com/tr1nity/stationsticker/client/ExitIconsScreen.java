@@ -61,7 +61,7 @@ public class ExitIconsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+        graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
         graphics.drawCenteredString(font, title, width / 2, height / 2 - ROW_HEIGHT * 2 - 20, 0xFFFFFF);
         int x = (width - ROW_WIDTH) / 2;
         int y = height / 2 - ROW_HEIGHT * 2;

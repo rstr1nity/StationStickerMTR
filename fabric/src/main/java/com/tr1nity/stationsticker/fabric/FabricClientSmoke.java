@@ -15,7 +15,17 @@ public final class FabricClientSmoke {
     }
     var image=new java.awt.image.BufferedImage(64,64,java.awt.image.BufferedImage.TYPE_INT_ARGB);image.setRGB(0,0,0x80cc2233);
     var id=new net.minecraft.resources.ResourceLocation("stationsticker","smoke_texture");client.getTextureManager().register(id,new net.minecraft.client.renderer.texture.DynamicTexture(NetworkMapImages.create(image)));client.getTextureManager().release(id);image.flush();
-    com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC CLIENT SMOKE PASS: 8 renderers, Minecraft fonts, native texture upload");
+    var pos=net.minecraft.core.BlockPos.ZERO;
+    var nav=(com.tr1nity.stationsticker.block.entity.NavSignBlockEntity)ModBlockEntities.NAV_SIGN.get().create(pos,ModBlocks.NAV_SIGN.get().defaultBlockState());
+    var vertical=(com.tr1nity.stationsticker.block.entity.VerticalLineBlockEntity)ModBlockEntities.VERTICAL_LINE.get().create(pos,ModBlocks.VERTICAL_LINE.get().defaultBlockState());
+    var navigation=new NavSignScreen(nav);
+    var graphics=new net.minecraft.client.gui.GuiGraphics(client,client.renderBuffers().bufferSource());
+    for(var screen:java.util.List.of(new DisplayWidthScreen(pos,ModBlocks.ARRIVAL_DISPLAY.get().defaultBlockState()),new VerticalLineScreen(vertical),navigation,new ExitIconsScreen(navigation,false),new IconPickerScreen(navigation,"",selected->{}))){
+     screen.init(client,client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());
+     screen.render(graphics,0,0,0);graphics.flush();
+     com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC SCREEN SMOKE PASS: {}",screen.getClass().getSimpleName());
+    }
+    com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC CLIENT SMOKE PASS: 8 renderers, Minecraft fonts, native texture upload, 5 settings screens");
    }catch(Exception error){throw new RuntimeException("Fabric client smoke failed",error);}finally{if(Boolean.getBoolean("stationsticker.hotSwapVerification"))try{Thread.sleep(45000);}catch(InterruptedException e){Thread.currentThread().interrupt();}client.stop();}
   });
  }

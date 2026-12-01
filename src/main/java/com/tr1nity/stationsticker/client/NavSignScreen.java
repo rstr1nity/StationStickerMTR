@@ -170,7 +170,7 @@ public class NavSignScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+        graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
         graphics.drawCenteredString(font, title, width / 2, height / 2 - ROW * 3 - 20, 0xFFFFFF);
         super.render(graphics, mouseX, mouseY, partialTick);
     }

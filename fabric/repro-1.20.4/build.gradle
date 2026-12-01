@@ -9,6 +9,11 @@ dependencies {
  modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
  modImplementation "maven.modrinth:minecraft-transit-railway:FABRIC-${shared.fabric_mtr_version}+${minecraft_version}"
  // Published binary from the issue: do not compile or replace it with current sources.
- modRuntimeOnly "maven.modrinth:RSZHVait:${station_sticker_version_id}"
+ if(project.hasProperty('fixed')) {
+  modRuntimeOnly files("../build/libs/StationStickerMTR-Fabric-${shared.mod_version}+${shared.minecraft_version}.jar")
+ } else {
+  modRuntimeOnly "maven.modrinth:RSZHVait:${station_sticker_version_id}"
+ }
 }
 loom { runs { client { runDir('run-client') } } }
+loom.runs.client { vmArg "-Dstationsticker.smokeClient=${project.findProperty('smokeClient') ?: 'false'}" }

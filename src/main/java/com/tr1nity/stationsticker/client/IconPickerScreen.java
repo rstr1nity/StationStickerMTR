@@ -73,7 +73,7 @@ public class IconPickerScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+        graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
         graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         int columns = columns();
         for (int row = 0; row < visibleRows(); row++) {
