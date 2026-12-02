@@ -25,6 +25,13 @@ public final class FabricClientSmoke {
      screen.render(graphics,0,0,0);graphics.flush();
      com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC SCREEN SMOKE PASS: {}",screen.getClass().getSimpleName());
     }
+    var picker=new IconPickerScreen(navigation,"",selected->{});picker.init(client,240,180);
+    var idsField=IconPickerScreen.class.getDeclaredField("ids");idsField.setAccessible(true);
+    @SuppressWarnings("unchecked") var ids=(java.util.List<String>)idsField.get(picker);for(int i=0;i<200;i++)ids.add("smoke:"+i);
+    ((net.minecraft.client.gui.screens.Screen)picker).mouseScrolled(0,0,-1);
+    var rowsField=IconPickerScreen.class.getDeclaredField("scrollRows");rowsField.setAccessible(true);
+    if(rowsField.getInt(picker)!=1)throw new AssertionError("Icon scrolling override was not called");
+    com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC SCROLL SMOKE PASS: real Screen mouseScrolled dispatch");
     com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC CLIENT SMOKE PASS: 8 renderers, Minecraft fonts, native texture upload, 5 settings screens");
    }catch(Exception error){throw new RuntimeException("Fabric client smoke failed",error);}finally{if(Boolean.getBoolean("stationsticker.hotSwapVerification"))try{Thread.sleep(45000);}catch(InterruptedException e){Thread.currentThread().interrupt();}client.stop();}
   });

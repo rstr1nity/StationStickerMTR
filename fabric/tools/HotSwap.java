@@ -22,6 +22,12 @@ public class HotSwap {
    for(var pair:replace)text=text.replace(pair[0],pair[1]);
    text=text.replaceAll("@Override\\s+(public AABB getRenderBoundingBox)","$1");
    if(old && p.getFileName().toString().equals("ModBlocks.java"))text=text.replaceAll("(?s)new net\\.minecraft\\.world\\.item\\.CreativeModeTab\\(\"stationsticker\"\\) \\{.*?\\n    \\};","net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder.build(new net.minecraft.resources.ResourceLocation(\"stationsticker\",\"main\"), () -> new net.minecraft.world.item.ItemStack(ModBlocks.STATION_STICKER.get()));");
+   if(config.getProperty("minecraft").equals("1.20.4")){
+    text=text.replace("getCloneItemStack(BlockGetter level,","getCloneItemStack(net.minecraft.world.level.LevelReader level,");
+    text=text.replace("extends BaseEntityBlock {","extends BaseEntityBlock {\n    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec(){return com.mojang.serialization.MapCodec.unit(() -> this);}");
+    text=text.replace("public void playerWillDestroy(","public BlockState playerWillDestroy(").replace("        super.playerWillDestroy(level, pos, state, player);","        return super.playerWillDestroy(level, pos, state, player);");
+    text=text.replace("mouseScrolled(double mouseX, double mouseY, double delta)","mouseScrolled(double mouseX, double mouseY, double horizontalDelta, double delta)");
+   }
    Path dest=generated.resolve(shared.relativize(p));Files.createDirectories(dest.getParent());
    if(!Files.exists(dest)||!Files.readString(dest).equals(text))Files.writeString(dest,text);
   }}
