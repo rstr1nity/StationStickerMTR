@@ -17,6 +17,22 @@ dependencies {
  modImplementation "net.fabricmc.fabric-api:fabric-api:${shared.fabric_api_version}"
  modImplementation "maven.modrinth:minecraft-transit-railway:FABRIC-${shared.fabric_mtr_version}+${mc}"
 }
+// Loom development runs do not automatically expose these MTR jar-in-jar libraries.
+// Read the upstream declaration so versions stay owned by the selected MTR artifact.
+def mtrNested = configurations.create('mtrNestedLibraries') { transitive=false }
+dependencies.add(mtrNested.name,"maven.modrinth:minecraft-transit-railway:FABRIC-${shared.fabric_mtr_version}+${mc}")
+def nestedDirectory=layout.buildDirectory.dir('mtr-nested-libraries').get().asFile
+new java.util.zip.ZipFile(mtrNested.singleFile).withCloseable { archive ->
+ def metadata=new groovy.json.JsonSlurper().parseText(archive.getInputStream(archive.getEntry('fabric.mod.json')).getText('UTF-8'))
+ metadata.jars.each { nested ->
+  def entry=archive.getEntry(nested.file)
+  def output=new File(nestedDirectory,new File(nested.file).name)
+  output.parentFile.mkdirs()
+  archive.getInputStream(entry).withCloseable { input -> output.withOutputStream { it << input } }
+  dependencies.add('modRuntimeOnly',files(output))
+ }
+}
+
 def generated=layout.buildDirectory.dir('generated/shared')
 tasks.register('prepareSharedSources') {
  inputs.dir('../src/main/java');outputs.dir(generated)
