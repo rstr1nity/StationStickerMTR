@@ -2,8 +2,8 @@
 
 Актуальная проверка **2026-12-02**. Ветка `feature/1.19.4-fabric`, Java 17, MTR 4.0.5 у обоих загрузчиков. Forge 45.4.0; Fabric Loader 0.16.9 + Fabric API 0.87.2+1.19.4. Версии только в gradle.properties. Диапазон Minecraft `[1.19.4,1.20)` — отдельный jar для 1.19.4, не общий файл с 1.19.2.
 
-- Forge: `./gradlew build`, результат `build/libs/StationStickerMTR-2.1.0+1.19.4.jar`.
-- Fabric: из `fabric` выполнить `./gradlew build`, результат `fabric/build/libs/StationStickerMTR-Fabric-2.1.0+1.19.4.jar`.
+- Forge: `./gradlew build`, результат `build/libs/StationStickerMTR-2.1.1+1.19.4.jar`.
+- Fabric: из `fabric` выполнить `./gradlew build`, результат `fabric/build/libs/StationStickerMTR-Fabric-2.1.1+1.19.4.jar`.
 - Оба итоговых build — **BUILD SUCCESSFUL**, логи: `build/forge-1.19.4-final.log`, `fabric/build-1.19.4-final.log`.
 - Fabric client: `./gradlew runClient -PsmokeClient=true`, лог `fabric/smoke-client-1.19.4.log` — **BUILD SUCCESSFUL**; отрисованы все пять меню, проверена реальная прокрутка через Screen, 8 рендереров, bitmap font и загрузка динамической текстуры.
 - Fabric server: `./gradlew runServer -Psmoke=true`, лог `fabric/smoke-server-1.19.4.log` — **BUILD SUCCESSFUL**; 8 блоков/сущностей и рецептов, roundtrip пакета настроек, сохранение/загрузка настроек блока NBT и действия разрушения четырёх типов составных частей с удалением владельца. Тестовый сервер изолирован в run-server, localhost:25593.
@@ -25,8 +25,8 @@ Java 17. Версии зависимостей заданы в корневом 
 
 - Forge: `./gradlew build` из корня.
 - Fabric: `cd fabric`, затем `./gradlew build` (PowerShell: `.\gradlew build`).
-- Forge jar: `build/libs/StationStickerMTR-2.1.0+1.19.2.jar`.
-- Fabric jar: `fabric/build/libs/StationStickerMTR-Fabric-2.1.0+1.19.2.jar`.
+- Forge jar: `build/libs/StationStickerMTR-2.1.1+1.19.2.jar`.
+- Fabric jar: `fabric/build/libs/StationStickerMTR-Fabric-2.1.1+1.19.2.jar`.
 
 У Fabric свой Gradle/Loom. Скрипт запуска использует существующий wrapper jar основного проекта, копируя его и настройки Fabric в игнорируемую папку build/wrapper. Второй wrapper jar в репозиторий не добавляется.
 
