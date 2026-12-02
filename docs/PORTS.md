@@ -21,8 +21,8 @@ Java 17. Версии зависимостей заданы в корневом 
 
 - Forge: `./gradlew build` из корня.
 - Fabric: `cd fabric`, затем `./gradlew build` (PowerShell: `.\gradlew build`).
-- Forge jar: `build/libs/StationStickerMTR-2.1.0+1.19.2.jar`.
-- Fabric jar: `fabric/build/libs/StationStickerMTR-Fabric-2.1.0+1.19.2.jar`.
+- Forge jar: `build/libs/StationStickerMTR-2.1.1+1.19.2.jar`.
+- Fabric jar: `fabric/build/libs/StationStickerMTR-Fabric-2.1.1+1.19.2.jar`.
 
 У Fabric свой Gradle/Loom. Скрипт запуска использует существующий wrapper jar основного проекта, копируя его и настройки Fabric в игнорируемую папку build/wrapper. Второй wrapper jar в репозиторий не добавляется.
 
