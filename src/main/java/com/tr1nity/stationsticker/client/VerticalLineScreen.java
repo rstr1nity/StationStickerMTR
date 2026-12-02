@@ -63,4 +63,11 @@ public final class VerticalLineScreen extends Screen {
         if(stations){var route=selected();if(route!=null){int left=(width-360)/2;for(int row=0;row<count();row++){int index=page*count()+row;if(index>=route.getPlatforms().size())break;var ids=icons.getOrDefault(route.getPlatforms().get(index).getStationId(),List.of());for(int i=0;i<ids.size();i++)if(!ids.get(i).isEmpty())IconPickerScreen.drawIcon(g,ids.get(i),left+238+i*44,67+row*26,16);}}}
     }
     @Override public boolean isPauseScreen(){return false;}
+
+    // This screen already paints its overlay before its content. Screen.render in 1.21
+    // calls this again, after custom content, which would blur the icons and title.
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    }
+
 }

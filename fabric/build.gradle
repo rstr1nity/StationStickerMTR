@@ -67,7 +67,7 @@ processResources {
  filesMatching('data/stationsticker/recipe/*.json') { filter { line -> line.replace('forge:', 'stationsticker:') } }
  filesMatching('pack.mcmeta') { expand(mod_id:shared.mod_id,mod_version:shared.mod_version) }
 }
-loom { runs { client { runDir('run-client') }; server { runDir('run-server') } } }
+loom { runs { client { runDir(project.findProperty('smokeClient')=='true' ? 'run-smoke-client' : 'run-client') }; server { runDir('run-server') } } }
 
 loom.runs.server { vmArg "-Dstationsticker.smoke=${project.findProperty('smoke') ?: 'false'}" }
 

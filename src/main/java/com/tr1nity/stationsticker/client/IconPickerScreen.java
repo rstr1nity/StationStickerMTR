@@ -118,4 +118,11 @@ public class IconPickerScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    // This screen already paints its overlay before its content. Screen.render in 1.21
+    // calls this again, after custom content, which would blur the icons and title.
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    }
+
 }

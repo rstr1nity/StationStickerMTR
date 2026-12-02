@@ -25,6 +25,7 @@ public final class FabricClientSmoke {
     for(var screen:java.util.List.of(new DisplayWidthScreen(pos,ModBlocks.ARRIVAL_DISPLAY.get().defaultBlockState()),new VerticalLineScreen(vertical),navigation,new ExitIconsScreen(navigation,false),new IconPickerScreen(navigation,"",selected->{}))){
      screen.init(client,client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());
      if(screen instanceof IconPickerScreen && !screen.mouseScrolled(20,40,0,1))throw new AssertionError("Icon picker scroll action");
+     if(screen.getClass().getMethod("renderBackground",net.minecraft.client.gui.GuiGraphics.class,int.class,int.class,float.class).getDeclaringClass()!=screen.getClass())throw new AssertionError("Vanilla background would blur already rendered menu: "+screen.getClass().getSimpleName());
      screen.render(graphics,0,0,0);graphics.flush();
      com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC SCREEN SMOKE PASS: {}",screen.getClass().getSimpleName());
     }
