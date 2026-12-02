@@ -16,6 +16,10 @@ jobs:
             directory: .
           - loader: Fabric
             directory: fabric
+          - loader: Fabric-1.20.4
+            directory: fabric
+            gradle_args: -PtargetMinecraft=1.20.4
+            artifact_path: fabric/build-1.20.4/libs/*.jar
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -31,17 +35,17 @@ jobs:
 
       - name: Build ${{ matrix.loader }}
         working-directory: ${{ matrix.directory }}
-        run: ./gradlew build
+        run: ./gradlew build ${{ matrix.gradle_args }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: StationStickerMTR-${{ matrix.loader }}-${{ github.sha }}
-          path: ${{ matrix.directory }}/build/libs/*.jar
+          path: ${{ matrix.artifact_path || format('{0}/build/libs/*.jar', matrix.directory) }}
 
       # По тегу v* создаётся GitHub Release с jar
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.directory }}/build/libs/*.jar
+          files: ${{ matrix.artifact_path || format('{0}/build/libs/*.jar', matrix.directory) }}
           generate_release_notes: true
