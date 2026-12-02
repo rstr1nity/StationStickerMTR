@@ -27,3 +27,5 @@ forge*changelog.txt
 
 # MTR берётся с Modrinth Maven, локальные jar не коммитим
 libs
+
+.tools/

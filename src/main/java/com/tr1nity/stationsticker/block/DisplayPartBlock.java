@@ -75,18 +75,18 @@ public class DisplayPartBlock extends Block {
 
     // Клик (например, открыть настройки) передаём основному блоку
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         BlockPos mainPos = getMainPos(state, pos);
         BlockState mainState = level.getBlockState(mainPos);
         if (mainState.getBlock() instanceof WideDisplayBlock) {
-            return mainState.use(level, player, hand, hit.withPosition(mainPos));
+            return mainState.useItemOn(heldStack, level, player, hand, hit.withPosition(mainPos));
         }
-        return InteractionResult.PASS;
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     // Игрок ломает часть - ломается весь экран (в творческом режиме без выпадения)
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         BlockPos mainPos = getMainPos(state, pos);
         BlockState mainState = level.getBlockState(mainPos);
         if (!level.isClientSide && mainState.getBlock() instanceof WideDisplayBlock) {
@@ -97,7 +97,7 @@ public class DisplayPartBlock extends Block {
                 level.destroyBlock(mainPos, true, player);
             }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     // Часть убрана не игроком (взрыв и т.п.) - ломаем экран целиком.
@@ -116,7 +116,7 @@ public class DisplayPartBlock extends Block {
 
     // Колесо мыши в творческом режиме даёт предмет основного блока
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
         BlockState mainState = level.getBlockState(getMainPos(state, pos));
         return mainState.getBlock() instanceof WideDisplayBlock ? new ItemStack(mainState.getBlock()) : ItemStack.EMPTY;
     }

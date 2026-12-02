@@ -19,7 +19,7 @@ public final class SlideCanvas {
 
     // Font считает цвет с альфой меньше 4 непрозрачным, такой текст не рисуем
     private static final int MIN_FONT_ALPHA = 4;
-    private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
+    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
 
     private final PoseStack poseStack;
     private final MultiBufferSource bufferSource;
@@ -292,7 +292,7 @@ public final class SlideCanvas {
 
     // Чуть выше прямоугольников и кругов, чтобы картинка лежала поверх своего фона
     private static void texturedVertex(VertexConsumer consumer, Matrix4f pose, float x, float y, float u, float v, int a) {
-        consumer.vertex(pose, x, y, 0.05f).color(255, 255, 255, a).uv(u, v).uv2(LightTexture.FULL_BRIGHT).endVertex();
+        consumer.addVertex(pose, x, y, 0.05f).setColor(255, 255, 255, a).setUv(u, v).setLight(LightTexture.FULL_BRIGHT);
     }
 
     // Четырёхугольник с обеих сторон (обход зависит от направления осей)
@@ -310,7 +310,7 @@ public final class SlideCanvas {
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f pose, float x, float y, float z, int r, int g, int b, int a) {
-        consumer.vertex(pose, x, y, z).color(r, g, b, a).uv(0, 0).uv2(LightTexture.FULL_BRIGHT).endVertex();
+        consumer.addVertex(pose, x, y, z).setColor(r, g, b, a).setUv(0, 0).setLight(LightTexture.FULL_BRIGHT);
     }
 
     private void drawFitted(Component text, float x, float y, float scale, int color, float maxWidth, boolean alignRight, boolean shadow) {

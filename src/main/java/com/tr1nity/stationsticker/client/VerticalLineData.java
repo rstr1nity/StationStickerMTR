@@ -1,7 +1,7 @@
 package com.tr1nity.stationsticker.client;
 
 import com.tr1nity.stationsticker.client.display.*;
-import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.SimplifiedRoute;
 import net.minecraft.core.BlockPos;
 import java.util.*;

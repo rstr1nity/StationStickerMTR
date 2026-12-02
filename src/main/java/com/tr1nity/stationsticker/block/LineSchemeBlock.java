@@ -28,6 +28,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public class LineSchemeBlock extends BaseEntityBlock {
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return com.mojang.serialization.MapCodec.unit(this); }
+
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty ARROW_DIRECTION = IntegerProperty.create("arrow_direction", 0, 3);
 
@@ -153,18 +155,18 @@ public class LineSchemeBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
 
         // Проверяем, что в руке кисточка MTR
-        if (stack.is(org.mtr.mod.Items.BRUSH.get().data)) {
+        if ((stack.getItem() instanceof org.mtr.item.ItemBrush)) {
             if (!level.isClientSide) {
                 // Переключаем состояние (0 -> 1 -> 2 -> 3 -> 0)
                 level.setBlock(pos, state.cycle(ARROW_DIRECTION), 3);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        return super.use(state, level, pos, player, hand, hit);
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

@@ -28,6 +28,8 @@ import java.util.Map;
 // Экран шириной в несколько клеток на стене или подвесе к потолку: основной блок + DisplayPartBlock
 // в соседних клетках справа (если смотреть на экран)
 public abstract class WideDisplayBlock extends BaseEntityBlock {
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return com.mojang.serialization.MapCodec.unit(this); }
+
     // Куда смотрит лицевая сторона экрана
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DisplayAttachment> ATTACHMENT = EnumProperty.create("attachment", DisplayAttachment.class);

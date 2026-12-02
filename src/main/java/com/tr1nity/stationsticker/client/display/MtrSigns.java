@@ -1,8 +1,8 @@
 package com.tr1nity.stationsticker.client.display;
 
 import net.minecraft.resources.ResourceLocation;
-import org.mtr.mod.client.CustomResourceLoader;
-import org.mtr.mod.resource.SignResource;
+import org.mtr.client.CustomResourceLoader;
+import org.mtr.resource.SignResource;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -20,18 +20,16 @@ public final class MtrSigns {
     }
 
     public static List<String> ids() {
-        return CustomResourceLoader.getSortedSignIds();
+        return CustomResourceLoader.getSortedSigns().stream().map(sign -> sign.signId).toList();
     }
 
     @Nullable
     public static Sign get(String id) {
         if (id.isEmpty()) return null;
-        Sign[] found = new Sign[1];
-        CustomResourceLoader.getSignById(id, (SignResource sign) -> {
-            int background = sign.getBackgroundColor() == 0 ? DEFAULT_BACKGROUND : 0xFF000000 | sign.getBackgroundColor();
-            found[0] = new Sign(id, sign.getTexture().data, background, sign.getFlipTexture());
-        });
-        return found[0];
+        SignResource sign = CustomResourceLoader.getSignById(id);
+        if (sign == null) return null;
+        int background = sign.getBackgroundColor() == 0 ? DEFAULT_BACKGROUND : 0xFF000000 | sign.getBackgroundColor();
+        return new Sign(id, sign.textureId, background, sign.getFlipTexture());
     }
 
     // Квадратный значок со стороной size, левый верхний угол в (x, y)

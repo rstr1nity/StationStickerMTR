@@ -1,3 +1,9 @@
+# Station Sticker — Fabric 1.21.1
+
+Порт аддона на Minecraft1.21.1 с Java21 и MTR4.1.0-beta.2. Команды сборки, проверки и ограничения — [docs/PORTS.md](docs/PORTS.md).
+
+Собирается из `fabric/`; отдельный JAR для этой версии. Старые сборки1.19.x/1.20.x находятся в своих ветках, не объединять их с этой.
+
 # Station Sticker (аддон для MTR)
 
 Аддон к [Minecraft Transit Railway](https://modrinth.com/mod/minecraft-transit-railway) для оформления станций и пассажирской навигации. Он читает станции, маршруты, прибытия поездов и выходы из MTR и добавляет:

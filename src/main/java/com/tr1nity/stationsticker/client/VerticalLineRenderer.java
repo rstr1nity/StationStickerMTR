@@ -13,7 +13,7 @@ import org.joml.Matrix4f;
 import java.util.*;
 
 public final class VerticalLineRenderer implements BlockEntityRenderer<VerticalLineBlockEntity> {
-    private static final ResourceLocation WHITE=new ResourceLocation("minecraft","textures/misc/white.png");
+    private static final ResourceLocation WHITE=ResourceLocation.fromNamespaceAndPath("minecraft","textures/misc/white.png");
     private record Entry(VerticalLineData data,ResourceLocation texture) {}
     private static final Map<net.minecraft.core.BlockPos, Entry> TEXTURES=new LinkedHashMap<>();
     private static Object world;
@@ -29,7 +29,7 @@ public final class VerticalLineRenderer implements BlockEntityRenderer<VerticalL
         Set<Integer> chars=new HashSet<>();"MTR↑По часовой стрелке Против часовой стрелки Посадки нет Clockwise Counterclockwise No boarding".codePoints().forEach(chars::add);
         if(data!=null){data.heading().codePoints().forEach(chars::add);data.number().codePoints().forEach(chars::add);data.allStops().forEach(s->{(s.name()+s.secondary()).codePoints().forEach(chars::add);s.transfers().forEach(t->t.number().codePoints().forEach(chars::add));});data.legend().forEach(t->(t.name()+t.number()).codePoints().forEach(chars::add));}
         try{
-            var font=NetworkMapFont.load(id->Minecraft.getInstance().getResourceManager().open(new ResourceLocation(id)),chars);
+            var font=NetworkMapFont.load(id->Minecraft.getInstance().getResourceManager().open(ResourceLocation.parse(id)),chars);
             Map<String,java.awt.image.BufferedImage> icons=new HashMap<>();
             if(data!=null)for(var stop:data.allStops())for(String id:stop.icons())if(!icons.containsKey(id)){
                 var sign=com.tr1nity.stationsticker.client.display.MtrSigns.get(id);if(sign==null)continue;
@@ -44,7 +44,7 @@ public final class VerticalLineRenderer implements BlockEntityRenderer<VerticalL
             TEXTURES.put(pos.immutable(),new Entry(data,texture));
             while(TEXTURES.size()>8){var it=TEXTURES.entrySet().iterator();var first=it.next();Minecraft.getInstance().getTextureManager().release(first.getValue().texture());it.remove();}
             return texture;
-        }catch(java.io.IOException error){org.mtr.mod.Init.LOGGER.error("Could not draw vertical line diagram",error);return previous==null?WHITE:previous.texture();}
+        }catch(java.io.IOException error){org.mtr.MTR.LOGGER.error("Could not draw vertical line diagram",error);return previous==null?WHITE:previous.texture();}
     }
     @Override public void render(VerticalLineBlockEntity e,float tick,PoseStack poses,MultiBufferSource buffers,int light,int overlay){
         poses.pushPose();poses.translate(.5,0,.5);poses.mulPose(Axis.YP.rotationDegrees(-e.getBlockState().getValue(VerticalLineBlock.FACING).toYRot()));
@@ -74,6 +74,6 @@ public final class VerticalLineRenderer implements BlockEntityRenderer<VerticalL
             vertex(out,p,b[0],b[1],z,(b[0]-x0)/(x1-x0),1-(b[1]-y0)/(y1-y0),color,light);vertex(out,p,b[0],b[1],z,(b[0]-x0)/(x1-x0),1-(b[1]-y0)/(y1-y0),color,light);
         }
     }
-    private static void vertex(VertexConsumer out,Matrix4f p,float x,float y,float z,float u,float v,int c,int light){out.vertex(p,x,y,z).color((c>>>16)&255,(c>>>8)&255,c&255,(c>>>24)&255).uv(u,v).uv2(light).endVertex();}
+    private static void vertex(VertexConsumer out,Matrix4f p,float x,float y,float z,float u,float v,int c,int light){out.addVertex(p,x,y,z).setColor((c>>>16)&255,(c>>>8)&255,c&255,(c>>>24)&255).setUv(u,v).setLight(light);}
     @Override public boolean shouldRenderOffScreen(VerticalLineBlockEntity e){return true;}
 }

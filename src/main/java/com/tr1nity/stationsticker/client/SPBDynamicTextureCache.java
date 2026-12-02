@@ -8,13 +8,16 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2LongArrayMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import org.mtr.mapping.holder.*;
-import org.mtr.mod.Init;
-import org.mtr.mod.client.MinecraftClientData; // <-- ДОБАВЛЕН ИМПОРТ
-import org.mtr.mod.config.Config;
-import org.mtr.mod.render.MainRenderer;
-import org.mtr.mod.render.MoreRenderLayers;
-import org.mtr.mod.data.IGui;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import org.mtr.MTR;
+import org.mtr.client.MinecraftClientData; // <-- ДОБАВЛЕН ИМПОРТ
+import org.mtr.config.Config;
+import org.mtr.render.MainRenderer;
+import org.mtr.render.MoreRenderLayers;
+import org.mtr.data.IGui;
 
 import javax.annotation.Nullable;
 import java.util.function.Supplier;
@@ -24,14 +27,14 @@ public class SPBDynamicTextureCache implements IGui {
     private final Object2ObjectLinkedOpenHashMap<String, DynamicResource> dynamicResources = new Object2ObjectLinkedOpenHashMap<>();
     private final ObjectOpenHashSet<String> generatingResources = new ObjectOpenHashSet<>();
     private final MessageQueue<Runnable> resourceRegistryQueue = new MessageQueue<>();
-    private final Object2LongArrayMap<Identifier> deletedResources = new Object2LongArrayMap<>();
+    private final Object2LongArrayMap<ResourceLocation> deletedResources = new Object2LongArrayMap<>();
 
     public static SPBDynamicTextureCache instance = new SPBDynamicTextureCache();
 
     private static final int COOLDOWN_TIME = 10000;
-    private static final Identifier DEFAULT_BLACK_RESOURCE = new Identifier(Init.MOD_ID, "textures/block/black.png");
-    private static final Identifier DEFAULT_WHITE_RESOURCE = new Identifier(Init.MOD_ID, "textures/block/white.png");
-    private static final Identifier DEFAULT_TRANSPARENT_RESOURCE = new Identifier(Init.MOD_ID, "textures/block/transparent.png");
+    private static final ResourceLocation DEFAULT_BLACK_RESOURCE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/black.png");
+    private static final ResourceLocation DEFAULT_WHITE_RESOURCE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png");
+    private static final ResourceLocation DEFAULT_TRANSPARENT_RESOURCE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/transparent.png");
     private static final int MAX_IMAGE_SIZE = 2048;
 
     public void reload() {
@@ -39,7 +42,7 @@ public class SPBDynamicTextureCache implements IGui {
     }
 
     public void refresh() {
-        Init.LOGGER.debug("Refreshing dynamic resources; {} textures in memory; {} textures queued to be destroyed", dynamicResources.size(), deletedResources.size());
+        MTR.LOGGER.debug("Refreshing dynamic resources; {} textures in memory; {} textures queued to be destroyed", dynamicResources.size(), deletedResources.size());
         dynamicResources.values().forEach(dynamicResource -> dynamicResource.needsRefresh = true);
         generatingResources.clear();
     }
@@ -57,10 +60,10 @@ public class SPBDynamicTextureCache implements IGui {
         });
         keysToRemove.forEach(dynamicResources::remove);
 
-        final ObjectArrayList<Identifier> deletedResourcesToRemove = new ObjectArrayList<>();
+        final ObjectArrayList<ResourceLocation> deletedResourcesToRemove = new ObjectArrayList<>();
         deletedResources.forEach((identifier, expiryTime) -> {
             if (expiryTime < currentTimeMillis) {
-                MinecraftClient.getInstance().getTextureManager().destroyTexture(identifier);
+                Minecraft.getInstance().getTextureManager().release(identifier);
                 deletedResourcesToRemove.add(identifier);
             }
         });
@@ -74,7 +77,7 @@ public class SPBDynamicTextureCache implements IGui {
         // --- ЭТА СТРОКА РЕШАЕТ ПРОБЛЕМУ ---
         // Отправляем фейковый запрос в оригинальный кэш MTR.
         // Это заставляет MTR загрузить свои шрифты ДО того, как наш SPBRouteMapGenerator попытается ими воспользоваться.
-        org.mtr.mod.client.DynamicTextureCache.instance.getPixelatedText("", 0, 10, 1, false);
+        org.mtr.client.DynamicTextureCache.instance.getPixelatedText("", 0, 10, 1, false);
 
         // 1. Генерируем "версию" данных
         final long dataVersion = generateDataVersion(platformId);
@@ -128,19 +131,19 @@ public class SPBDynamicTextureCache implements IGui {
                     final NativeImage newNativeImage;
                     final int newMaxImageSize = MAX_IMAGE_SIZE * (int) Math.pow(2, Config.getClient().getDynamicTextureResolution());
                     if (nativeImage.getWidth() > newMaxImageSize || nativeImage.getHeight() > newMaxImageSize) {
-                        newNativeImage = new NativeImage(NativeImageFormat.getAbgrMapped(), Math.min(newMaxImageSize, nativeImage.getWidth()), Math.min(newMaxImageSize, nativeImage.getHeight()), false);
+                        newNativeImage = new NativeImage(NativeImage.Format.RGBA, Math.min(newMaxImageSize, nativeImage.getWidth()), Math.min(newMaxImageSize, nativeImage.getHeight()), false);
                         for (int x = 0; x < Math.min(newMaxImageSize, nativeImage.getWidth()); x++) {
                             for (int y = 0; y < Math.min(newMaxImageSize, nativeImage.getHeight()); y++) {
-                                newNativeImage.setPixelColor(x, y, nativeImage.getColor(x, y));
+                                newNativeImage.setPixelRGBA(x, y, nativeImage.getPixelRGBA(x, y));
                             }
                         }
                     } else {
                         newNativeImage = nativeImage;
                     }
 
-                    final NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(newNativeImage);
-                    final Identifier identifier = new Identifier("stationsticker", "spb_id_" + Init.randomString());
-                    MinecraftClient.getInstance().getTextureManager().registerTexture(identifier, new AbstractTexture(nativeImageBackedTexture.data));
+                    final DynamicTexture nativeImageBackedTexture = new DynamicTexture(newNativeImage);
+                    final ResourceLocation identifier = ResourceLocation.fromNamespaceAndPath("stationsticker", "spb_id_" + MTR.randomString());
+                    Minecraft.getInstance().getTextureManager().register(identifier, nativeImageBackedTexture);
                     dynamicResourceNew = new DynamicResource(identifier, nativeImageBackedTexture);
                     dynamicResources.put(key, dynamicResourceNew);
                 }
@@ -164,12 +167,12 @@ public class SPBDynamicTextureCache implements IGui {
         private boolean needsRefresh;
         public final int width;
         public final int height;
-        public final Identifier identifier;
+        public final ResourceLocation identifier;
 
-        private DynamicResource(Identifier identifier, @Nullable NativeImageBackedTexture nativeImageBackedTexture) {
+        private DynamicResource(ResourceLocation identifier, @Nullable DynamicTexture nativeImageBackedTexture) {
             this.identifier = identifier;
             if (nativeImageBackedTexture != null) {
-                final NativeImage nativeImage = nativeImageBackedTexture.getImage();
+                final NativeImage nativeImage = nativeImageBackedTexture.getPixels();
                 if (nativeImage != null) {
                     width = nativeImage.getWidth();
                     height = nativeImage.getHeight();
@@ -196,7 +199,7 @@ public class SPBDynamicTextureCache implements IGui {
 
         private final DynamicResource dynamicResource;
 
-        DefaultRenderingColor(Identifier identifier) {
+        DefaultRenderingColor(ResourceLocation identifier) {
             dynamicResource = new DynamicResource(identifier, null);
         }
     }

@@ -33,10 +33,10 @@ public class HotSwap {
   for(Path dir:List.of(fabric.resolve("../src/main/resources").normalize(),fabric.resolve("src/main/resources")))try(var walk=Files.walk(dir)){for(Path p:walk.filter(Files::isRegularFile).toList()){
    String relative=dir.relativize(p).toString().replace('\\','/');if(relative.equals("META-INF/mods.toml"))continue;
    byte[] bytes=Files.readAllBytes(p);
-   if(relative.equals("pack.mcmeta")||relative.equals("fabric.mod.json")||relative.startsWith("data/stationsticker/recipes/")){
+   if(relative.equals("pack.mcmeta")||relative.equals("fabric.mod.json")||relative.startsWith("data/stationsticker/recipe/")){
     String text=new String(bytes,java.nio.charset.StandardCharsets.UTF_8);
     for(var entry:values.entrySet())text=text.replace("${"+entry.getKey()+"}",entry.getValue().toString());
-    if(relative.startsWith("data/stationsticker/recipes/"))text=text.replace("forge:","stationsticker:");bytes=text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    if(relative.startsWith("data/stationsticker/recipe/"))text=text.replace("forge:","stationsticker:");bytes=text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
    }
    Path dest=fabric.resolve("build/resources/main").resolve(relative);Files.createDirectories(dest.getParent());Files.write(dest,bytes);
   }}

@@ -2,7 +2,7 @@ package com.tr1nity.stationsticker.client.display;
 
 import org.mtr.core.operation.ArrivalResponse;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongArrayList;
-import org.mtr.mod.data.ArrivalsCacheClient;
+import org.mtr.data.ArrivalsCacheClient;
 
 import net.minecraft.client.resources.language.I18n;
 

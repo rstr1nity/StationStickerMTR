@@ -65,3 +65,7 @@
 ## Fabric hot swap
 
 В корне каждой ветки есть Fabric-<MC>-hot-swap.cmd; запускает fabric/tools/Start-HotSwap.ps1. Порты Fabric: 5007 (1.20.1), 5008 (1.19.2), отдельно от Forge 5005/5006. Watcher адаптирует и компилирует общие исходники, синхронизирует ресурсы и заменяет классы JDI. Изменяя преобразования prepareSharedSources в fabric/build.gradle, синхронно обновлять их в fabric/tools/HotSwap.java. Инструкции и ограничения — docs/PORTS.md.
+
+## Ветка Fabric 1.21.1 (2026-12-02)
+
+Текущая ветка feature/1.21.1-fabric: только Fabric, Java21, MTR4.1.0-beta.2, Loom1.16.3/Gradle9.5.1. Использовать fabric/gradlew изfabric/, не старый корневой ForgeGradle. Подробности и проверки docs/PORTS.md. Не переносить измененияMCAPI на1.20.1cherry-pickвслепую. Источникисетей/раскладка сохранены; проверятьвсеэкраныи действия, а не толькозапуск.

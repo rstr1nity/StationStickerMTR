@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "III",
+    "GGG",
     "GLG",
     "III"
   ],
@@ -17,7 +17,7 @@
     }
   },
   "result": {
-    "item": "stationsticker:arrival_display",
-    "count": 4
+    "count": 4,
+    "id": "stationsticker:info_display"
   }
 }

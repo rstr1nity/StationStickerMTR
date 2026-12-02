@@ -6,8 +6,8 @@ import org.mtr.core.data.SimplifiedRoute;
 import org.mtr.core.data.SimplifiedRoutePlatform;
 import org.mtr.core.data.Station;
 import org.mtr.libraries.it.unimi.dsi.fastutil.ints.IntArrayList;
-import org.mtr.mod.InitClient;
-import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.MTRClient;
+import org.mtr.client.MinecraftClientData;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;

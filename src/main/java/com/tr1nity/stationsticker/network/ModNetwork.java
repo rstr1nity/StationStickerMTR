@@ -12,7 +12,7 @@ public final class ModNetwork {
     private static final String PROTOCOL_VERSION = "8";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(StationStickerMod.MOD_ID, "main"),
+            ResourceLocation.fromNamespaceAndPath(StationStickerMod.MOD_ID, "main"),
             () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
 
     private ModNetwork() {

@@ -3,7 +3,7 @@ package com.tr1nity.stationsticker.client.display;
 import net.minecraft.core.BlockPos;
 import org.mtr.core.data.Station;
 import org.mtr.core.data.StationExit;
-import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.client.MinecraftClientData;
 
 import javax.annotation.Nullable;
 import java.util.List;

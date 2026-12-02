@@ -10,7 +10,7 @@ import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 import org.mtr.core.data.ClientData;
 import org.mtr.core.operation.ListDataResponse;
-import org.mtr.mod.Init;
+import org.mtr.MTR;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -46,8 +46,8 @@ public record NetworkMapRequestPacket(BlockPos pos) {
         cached.waiting.add(player.getUUID());
         if (now - cached.requested < 10_000) return;
         cached.requested = now;
-        Init.sendMessageC2S("list_data", new org.mtr.mapping.holder.MinecraftServer(level.getServer()),
-                new org.mtr.mapping.holder.World(level), new ListDataResponse(new ClientData()), response -> {
+        MTR.sendMessageC2S("list_data", level.getServer(),
+                level, new ListDataResponse(new ClientData()), response -> {
                     cached.data = new MtrNetworkMapResponse(new org.mtr.core.serializer.JsonReader(
                             org.mtr.core.tool.Utilities.getJsonObjectFromData(response))).map;
                     cached.fetched = System.currentTimeMillis();

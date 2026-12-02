@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.mtr.core.data.Station;
-import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Position;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
@@ -29,7 +29,7 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
 
     // ТВОЯ ТЕКСТУРА
     private static final ResourceLocation STICKER_TEXTURE =
-            new ResourceLocation("stationsticker", "textures/block/station_sticker.png");
+            ResourceLocation.fromNamespaceAndPath("stationsticker", "textures/block/station_sticker.png");
 
     public StationStickerRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -281,33 +281,29 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
 
         float zOffset = -0.1f;
 
-            vertexConsumer.vertex(poseStack.last().pose(), x, y, zOffset)
-                    .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                    .uv(0, 0)
-                    .uv2(light)
-                    .normal(0, 0, 1)
-                    .endVertex();
+            vertexConsumer.addVertex(poseStack.last().pose(), x, y, zOffset)
+                    .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                    .setUv(0, 0)
+                    .setLight(light)
+                    .setNormal(0, 0, 1);
 
-            vertexConsumer.vertex(poseStack.last().pose(), x + width, y, zOffset)
-                    .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                    .uv(1, 0)
-                    .uv2(light)
-                    .normal(0, 0, 1)
-                    .endVertex();
+            vertexConsumer.addVertex(poseStack.last().pose(), x + width, y, zOffset)
+                    .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                    .setUv(1, 0)
+                    .setLight(light)
+                    .setNormal(0, 0, 1);
 
-            vertexConsumer.vertex(poseStack.last().pose(), x + width, y + height, zOffset)
-                    .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                    .uv(1, 1)
-                    .uv2(light)
-                    .normal(0, 0, 1)
-                    .endVertex();
+            vertexConsumer.addVertex(poseStack.last().pose(), x + width, y + height, zOffset)
+                    .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                    .setUv(1, 1)
+                    .setLight(light)
+                    .setNormal(0, 0, 1);
 
-            vertexConsumer.vertex(poseStack.last().pose(), x, y + height, zOffset)
-                    .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                    .uv(0, 1)
-                    .uv2(light)
-                    .normal(0, 0, 1)
-                    .endVertex();
+            vertexConsumer.addVertex(poseStack.last().pose(), x, y + height, zOffset)
+                    .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                    .setUv(0, 1)
+                    .setLight(light)
+                    .setNormal(0, 0, 1);
 
     }
 
@@ -335,31 +331,27 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
                                    float x, float y, float width, float height,
                                    int color, int light, float zOffset) {
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.text(
-                new ResourceLocation("minecraft", "textures/misc/white.png")));
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png")));
 
-        vertexConsumer.vertex(poseStack.last().pose(), x, y, zOffset)
-                .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                .uv(0, 0)
-                .uv2(light)
-                .endVertex();
+        vertexConsumer.addVertex(poseStack.last().pose(), x, y, zOffset)
+                .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                .setUv(0, 0)
+                .setLight(light);
 
-        vertexConsumer.vertex(poseStack.last().pose(), x + width, y, zOffset)
-                .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                .uv(1, 0)
-                .uv2(light)
-                .endVertex();
+        vertexConsumer.addVertex(poseStack.last().pose(), x + width, y, zOffset)
+                .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                .setUv(1, 0)
+                .setLight(light);
 
-        vertexConsumer.vertex(poseStack.last().pose(), x + width, y + height, zOffset)
-                .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                .uv(1, 1)
-                .uv2(light)
-                .endVertex();
+        vertexConsumer.addVertex(poseStack.last().pose(), x + width, y + height, zOffset)
+                .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                .setUv(1, 1)
+                .setLight(light);
 
-        vertexConsumer.vertex(poseStack.last().pose(), x, y + height, zOffset)
-                .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                .uv(0, 1)
-                .uv2(light)
-                .endVertex();
+        vertexConsumer.addVertex(poseStack.last().pose(), x, y + height, zOffset)
+                .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                .setUv(0, 1)
+                .setLight(light);
     }
     @Override
     public boolean shouldRenderOffScreen(StationStickerBlockEntity entity) {

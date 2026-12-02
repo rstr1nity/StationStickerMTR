@@ -1,5 +1,12 @@
 # Changelog
 
+## Не выпущено — Fabric 1.21.1
+
+- Порт всех блоков и схем на Minecraft1.21.1, Java21, MTR4.1.0-beta.2.
+- Новая сеть CustomPayload/StreamCodec и registry-aware NBT; native API MTR вместо удалённых обёрток.
+- Проверки пяти меню, прокрутки, сохранения настроек, vanilla BE packet codec, рецептов и разрушения составных блоков.
+
+
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/). Версия мода общая для всех версий MC, отличия указываются в пункте.
 
 ## Не выпущено — исправления после 2.1.0

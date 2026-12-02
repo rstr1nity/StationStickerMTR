@@ -18,7 +18,7 @@ import org.mtr.core.data.SimplifiedRoute;
 import org.mtr.core.data.SimplifiedRoutePlatform;
 import org.mtr.core.data.Station;
 import org.mtr.libraries.it.unimi.dsi.fastutil.ints.IntArrayList;
-import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.client.MinecraftClientData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public class InfoDisplayRenderer extends WideDisplayRenderer<InfoDisplayBlockEnt
         Level level = entity.getLevel();
         if (level == null) return;
         BlockPos pos = entity.getBlockPos();
-        float partialTick = Minecraft.getInstance().getFrameTime();
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         double time = level.getGameTime() + partialTick;
         Station station = Transfers.stationNear(pos);
         String stationName = station == null ? "" : StationNames.primary(station.getName());

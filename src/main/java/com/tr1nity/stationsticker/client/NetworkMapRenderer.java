@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 public class NetworkMapRenderer implements BlockEntityRenderer<NetworkMapBlockEntity> {
-    private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
+    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
     private static final int SEGMENTS = 96;
     public NetworkMapRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -103,7 +103,7 @@ public class NetworkMapRenderer implements BlockEntityRenderer<NetworkMapBlockEn
         vertex(out,p,bx,by,bz,1,0,color,light); vertex(out,p,ax,ay,az,0,0,color,light);
     }
     private static void vertex(VertexConsumer out, Matrix4f p, float x,float y,float z,float u,float v,int c,int light) {
-        out.vertex(p,x,y,z).color((c>>>16)&255,(c>>>8)&255,c&255,(c>>>24)&255).uv(u,v).uv2(light).endVertex();
+        out.addVertex(p,x,y,z).setColor((c>>>16)&255,(c>>>8)&255,c&255,(c>>>24)&255).setUv(u,v).setLight(light);
     }
     @Override public boolean shouldRenderOffScreen(NetworkMapBlockEntity entity) { return true; }
 }

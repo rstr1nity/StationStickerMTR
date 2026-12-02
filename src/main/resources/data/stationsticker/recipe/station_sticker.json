@@ -1,7 +1,9 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "DSD"
+    "D D",
+    " S ",
+    "D D"
   ],
   "key": {
     "S": {
@@ -12,7 +14,7 @@
     }
   },
   "result": {
-    "item": "stationsticker:line_scheme",
-    "count": 4
+    "count": 4,
+    "id": "stationsticker:station_sticker"
   }
 }

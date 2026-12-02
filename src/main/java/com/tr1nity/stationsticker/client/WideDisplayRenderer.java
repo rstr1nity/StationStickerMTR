@@ -22,7 +22,7 @@ import org.joml.Matrix4f;
 // +X - вправо, если смотреть на экран (в сторону частей). Экран занимает по X от -0.5 до width - 0.5.
 public abstract class WideDisplayRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
 
-    private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
+    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
 
     // Размеры подбираются вживую
     private static final float BEZEL = 1 / 16f;          // рамка корпуса вокруг экрана
@@ -254,11 +254,10 @@ public abstract class WideDisplayRenderer<T extends BlockEntity> implements Bloc
 
     private static void vertex(VertexConsumer consumer, Matrix4f pose, float x, float y, float z,
                                float u, float v, int color, int light) {
-        consumer.vertex(pose, x, y, z)
-                .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
-                .uv(u, v)
-                .uv2(light)
-                .endVertex();
+        consumer.addVertex(pose, x, y, z)
+                .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)
+                .setUv(u, v)
+                .setLight(light);
     }
 
     @Override

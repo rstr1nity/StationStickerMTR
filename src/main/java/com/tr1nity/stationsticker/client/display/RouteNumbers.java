@@ -5,8 +5,8 @@ import org.mtr.core.data.SimplifiedRoute;
 import org.mtr.core.data.SimplifiedRoutePlatform;
 import org.mtr.core.operation.ArrivalResponse;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongArrayList;
-import org.mtr.mod.client.MinecraftClientData;
-import org.mtr.mod.data.ArrivalsCacheClient;
+import org.mtr.client.MinecraftClientData;
+import org.mtr.data.ArrivalsCacheClient;
 
 import java.util.HashMap;
 import java.util.List;

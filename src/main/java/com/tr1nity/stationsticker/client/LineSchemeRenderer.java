@@ -12,11 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.mtr.core.data.Platform;
-import org.mtr.mod.render.MainRenderer;
-import org.mtr.mod.render.QueuedRenderLayer;
-import org.mtr.mod.render.StoredMatrixTransformations;
-import org.mtr.mod.client.IDrawing;
-import org.mtr.mapping.holder.Identifier;
+import org.mtr.render.MainRenderer;
+import org.mtr.render.QueuedRenderLayer;
+import org.mtr.render.StoredMatrixTransformations;
+import org.mtr.client.IDrawing;
+import com.mojang.math.Axis;
 
 
 
@@ -70,35 +70,35 @@ public class LineSchemeRenderer implements BlockEntityRenderer<LineSchemeEntity>
                 pos.getZ() + 0.5
         );
         transformations.add(graphicsHolder -> {
-            graphicsHolder.rotateZDegrees(180);
-            graphicsHolder.rotateYDegrees(-getRotationAngle(facing));
+            graphicsHolder.mulPose(Axis.ZP.rotationDegrees(180));
+            graphicsHolder.mulPose(Axis.YP.rotationDegrees(-getRotationAngle(facing)));
             graphicsHolder.translate(0, 0, 0.5 - 0.081f);
         });
 
         MainRenderer.scheduleRender(texture.identifier, false, QueuedRenderLayer.EXTERIOR,
-                (graphicsHolder, offset) -> {
+                (graphicsHolder, vertexConsumer, offset) -> {
                     transformations.transform(graphicsHolder, offset);
-                    IDrawing.drawTexture(graphicsHolder,
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer,
                             -SCHEME_WIDTH / 2, -SCHEME_HEIGHT / 2,
                             SCHEME_WIDTH, SCHEME_HEIGHT,
                             0, 0, 1, 1,
-                            org.mtr.mapping.holder.Direction.convert(facing),
+                            facing,
                             0xFFFFFFFF,
                             packedLight);
 
-                    graphicsHolder.pop();
+                    graphicsHolder.popPose();
                 }
         );
 
         // --- ОТРИСОВКА ПОЛНОЦЕННОГО 3D-КОРПУСА ---
-        MainRenderer.scheduleRender(new Identifier("mtr", "textures/block/white.png"), false, QueuedRenderLayer.EXTERIOR,
-                (graphicsHolder, offset) -> {
+        MainRenderer.scheduleRender(ResourceLocation.fromNamespaceAndPath("mtr", "textures/block/white.png"), false, QueuedRenderLayer.EXTERIOR,
+                (graphicsHolder, vertexConsumer, offset) -> {
                     StoredMatrixTransformations frameTransformations = new StoredMatrixTransformations(
                             pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5
                     );
                     frameTransformations.add(gh -> {
-                        gh.rotateZDegrees(180);
-                        gh.rotateYDegrees(-getRotationAngle(facing));
+                        gh.mulPose(Axis.ZP.rotationDegrees(180));
+                        gh.mulPose(Axis.YP.rotationDegrees(-getRotationAngle(facing)));
                         gh.translate(0, 0, 0.5); // Прижимаем корпус к стене
                     });
                     frameTransformations.transform(graphicsHolder, offset);
@@ -113,76 +113,76 @@ public class LineSchemeRenderer implements BlockEntityRenderer<LineSchemeEntity>
                     int backColor = 0xFF101010;  // Черный фон-подложка под экраном
 
                     // 1. Черный фон для экрана
-                    graphicsHolder.push();
+                    graphicsHolder.pushPose();
                     graphicsHolder.translate(0, 0, -screenDepth);
-                    IDrawing.drawTexture(graphicsHolder, -W/2, -H/2, W, H, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, backColor, packedLight);
-                    graphicsHolder.pop();
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -W/2, -H/2, W, H, 0, 0, 1, 1, Direction.UP, backColor, packedLight);
+                    graphicsHolder.popPose();
 
                     // 2. Передние рамки (выступают вперед)
-                    graphicsHolder.push();
+                    graphicsHolder.pushPose();
                     graphicsHolder.translate(0, 0, -totalDepth);
-                    IDrawing.drawTexture(graphicsHolder, -W/2, -H/2, border, H, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight); // Левая
-                    IDrawing.drawTexture(graphicsHolder, W/2 - border, -H/2, border, H, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight); // Правая
-                    IDrawing.drawTexture(graphicsHolder, -W/2 + border, -H/2, W - border*2, border, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight); // Верхняя
-                    IDrawing.drawTexture(graphicsHolder, -W/2 + border, H/2 - border, W - border*2, border, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight); // Нижняя
-                    graphicsHolder.pop();
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -W/2, -H/2, border, H, 0, 0, 1, 1, Direction.UP, frameColor, packedLight); // Левая
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, W/2 - border, -H/2, border, H, 0, 0, 1, 1, Direction.UP, frameColor, packedLight); // Правая
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -W/2 + border, -H/2, W - border*2, border, 0, 0, 1, 1, Direction.UP, frameColor, packedLight); // Верхняя
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -W/2 + border, H/2 - border, W - border*2, border, 0, 0, 1, 1, Direction.UP, frameColor, packedLight); // Нижняя
+                    graphicsHolder.popPose();
 
                     // 3. Внешние боковые стенки (придают объем сбоку, сверху и снизу)
                     // Левая стенка
-                    graphicsHolder.push();
+                    graphicsHolder.pushPose();
                     graphicsHolder.translate(-W/2, 0, 0);
-                    graphicsHolder.rotateYDegrees(90);
-                    IDrawing.drawTexture(graphicsHolder, 0, -H/2, totalDepth, H, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight);
-                    graphicsHolder.pop();
+                    graphicsHolder.mulPose(Axis.YP.rotationDegrees(90));
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, 0, -H/2, totalDepth, H, 0, 0, 1, 1, Direction.UP, frameColor, packedLight);
+                    graphicsHolder.popPose();
 
                     // Правая стенка
-                    graphicsHolder.push();
+                    graphicsHolder.pushPose();
                     graphicsHolder.translate(W/2, 0, 0);
-                    graphicsHolder.rotateYDegrees(-90);
-                    IDrawing.drawTexture(graphicsHolder, -totalDepth, -H/2, totalDepth, H, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight);
-                    graphicsHolder.pop();
+                    graphicsHolder.mulPose(Axis.YP.rotationDegrees(-90));
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -totalDepth, -H/2, totalDepth, H, 0, 0, 1, 1, Direction.UP, frameColor, packedLight);
+                    graphicsHolder.popPose();
 
                     // Верхняя стенка
-                    graphicsHolder.push();
+                    graphicsHolder.pushPose();
                     graphicsHolder.translate(0, -H/2, 0);
-                    graphicsHolder.rotateXDegrees(-90);
-                    IDrawing.drawTexture(graphicsHolder, -W/2, 0, W, totalDepth, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight);
-                    graphicsHolder.pop();
+                    graphicsHolder.mulPose(Axis.XP.rotationDegrees(-90));
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -W/2, 0, W, totalDepth, 0, 0, 1, 1, Direction.UP, frameColor, packedLight);
+                    graphicsHolder.popPose();
 
                     // Нижняя стенка
-                    graphicsHolder.push();
+                    graphicsHolder.pushPose();
                     graphicsHolder.translate(0, H/2, 0);
-                    graphicsHolder.rotateXDegrees(90);
-                    IDrawing.drawTexture(graphicsHolder, -W/2, -totalDepth, W, totalDepth, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight);
-                    graphicsHolder.pop();
+                    graphicsHolder.mulPose(Axis.XP.rotationDegrees(90));
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -W/2, -totalDepth, W, totalDepth, 0, 0, 1, 1, Direction.UP, frameColor, packedLight);
+                    graphicsHolder.popPose();
 
 
-                    graphicsHolder.push();
+                    graphicsHolder.pushPose();
                     // Поворачиваем ее на 180 градусов, чтобы она "смотрела" назад
-                    graphicsHolder.rotateYDegrees(180);
+                    graphicsHolder.mulPose(Axis.YP.rotationDegrees(180));
                     // Рисуем плоскость, которая закрывает всю заднюю часть стенда
                     // frameColor или backColor - на ваш выбор
-                    IDrawing.drawTexture(graphicsHolder, -W/2, -H/2, W, H, 0, 0, 1, 1, org.mtr.mapping.holder.Direction.UP, frameColor, packedLight);
-                    graphicsHolder.pop();
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer, -W/2, -H/2, W, H, 0, 0, 1, 1, Direction.UP, frameColor, packedLight);
+                    graphicsHolder.popPose();
 
-                    graphicsHolder.pop();
+                    graphicsHolder.popPose();
                 }
         );
 
         // --- ОТРИСОВКА ПАСХАЛКИ (На задней стенке) ---
         // Укажите ваш MOD_ID и путь к картинке
-        Identifier easterEggTexture = new Identifier("stationsticker", "textures/block/sticker.png");
+        ResourceLocation easterEggTexture = ResourceLocation.fromNamespaceAndPath("stationsticker", "textures/block/sticker.png");
 
         MainRenderer.scheduleRender(easterEggTexture, false, QueuedRenderLayer.EXTERIOR,
-                (graphicsHolder, offset) -> {
+                (graphicsHolder, vertexConsumer, offset) -> {
                     StoredMatrixTransformations eggTransformations = new StoredMatrixTransformations(
                             pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5
                     );
                     eggTransformations.add(gh -> {
-                        gh.rotateZDegrees(180);
-                        gh.rotateYDegrees(-getRotationAngle(facing));
+                        gh.mulPose(Axis.ZP.rotationDegrees(180));
+                        gh.mulPose(Axis.YP.rotationDegrees(-getRotationAngle(facing)));
                         gh.translate(0, 0, 0.5); // Идем к задней стенке корпуса
-                        gh.rotateYDegrees(180);  // Разворачиваемся, чтобы смотреть назад
+                        gh.mulPose(Axis.YP.rotationDegrees(180));  // Разворачиваемся, чтобы смотреть назад
                         gh.translate(0, 0, -0.001f); // Выдвигаем на 1 миллиметр, чтобы не мерцало с серой стеной
                     });
 
@@ -200,13 +200,13 @@ public class LineSchemeRenderer implements BlockEntityRenderer<LineSchemeEntity>
 
                     // Отрисовка (используем ARGB_WHITE, чтобы картинка сохранила свои оригинальные цвета)
                     int whiteColor = 0xFFFFFFFF;
-                    IDrawing.drawTexture(graphicsHolder,
+                    IDrawing.drawTexture(graphicsHolder, vertexConsumer,
                             -eggWidth / 2 + offsetX, -eggHeight / 2 + offsetY,
                             eggWidth, eggHeight,
                             0, 0, 1, 1,
-                            org.mtr.mapping.holder.Direction.UP, whiteColor, packedLight);
+                            Direction.UP, whiteColor, packedLight);
 
-                    graphicsHolder.pop();
+                    graphicsHolder.popPose();
                 }
         );
 

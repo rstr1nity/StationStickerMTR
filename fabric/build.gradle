@@ -8,7 +8,7 @@ def fabricMinecraftRange=">=${rangeBounds[0]} <${rangeBounds[1]}"
 version=shared.mod_version+'+'+mc
 group=shared.mod_group_id
 base { archivesName='StationStickerMTR-Fabric' }
-java { toolchain.languageVersion=JavaLanguageVersion.of(17) }
+java { toolchain.languageVersion=JavaLanguageVersion.of(Integer.parseInt(shared.java_version)) }
 repositories { maven { url='https://api.modrinth.com/maven' }; mavenCentral() }
 dependencies {
  minecraft "com.mojang:minecraft:${mc}"
@@ -43,12 +43,12 @@ tasks.register('prepareSharedSources') {
 sourceSets.main.java.srcDir(generated)
 sourceSets.main.resources { srcDir('../src/main/resources');exclude 'META-INF/mods.toml' }
 compileJava.dependsOn prepareSharedSources
-tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8' }
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.compilerArgs += ['-Xmaxerrs','500'] }
 processResources {
  inputs.property 'version',project.version
  inputs.property 'minecraft_version_range',fabricMinecraftRange
- filesMatching('fabric.mod.json') { expand(version:project.version,minecraft_version:mc,minecraft_version_range:fabricMinecraftRange,fabric_loader_version:shared.fabric_loader_version,fabric_mtr_version:shared.fabric_mtr_version) }
- filesMatching('data/stationsticker/recipes/*.json') { filter { line -> line.replace('forge:', 'stationsticker:') } }
+ filesMatching('fabric.mod.json') { expand(version:project.version,minecraft_version:mc,minecraft_version_range:fabricMinecraftRange,fabric_loader_version:shared.fabric_loader_version,fabric_mtr_version:shared.fabric_mtr_version,fabric_mtr_version_range:shared.fabric_mtr_version_range) }
+ filesMatching('data/stationsticker/recipe/*.json') { filter { line -> line.replace('forge:', 'stationsticker:') } }
  filesMatching('pack.mcmeta') { expand(mod_id:shared.mod_id,mod_version:shared.mod_version) }
 }
 loom { runs { client { runDir('run-client') }; server { runDir('run-server') } } }
@@ -60,7 +60,7 @@ loom.runs.client { vmArg "-Dstationsticker.smokeClient=${project.findProperty('s
 // Isolated Fabric debugger, never conflicts with the Forge client ports.
 loom.runs.client {
  if(project.hasProperty('hotSwapClient') && project.findProperty('smokeClient')=='true') vmArg '-Dstationsticker.hotSwapVerification=true'
- if(project.hasProperty('hotSwapClient')) vmArg '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5007'
+ if(project.hasProperty('hotSwapClient')) vmArg '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5011'
 }
 tasks.register('exportHotSwap') {
  dependsOn classes
@@ -68,9 +68,9 @@ tasks.register('exportHotSwap') {
   def config=new Properties()
   config.setProperty('classpath',sourceSets.main.compileClasspath.asPath)
   config.setProperty('minecraft',mc)
-  config.setProperty('port','5007')
+  config.setProperty('port','5011')
   file('build/hotswap.properties').withOutputStream { config.store(it,'Fabric hot swap') }
-  def javaExe=javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(17) }.get().executablePath.asFile.absolutePath
+  def javaExe=javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(Integer.parseInt(shared.java_version)) }.get().executablePath.asFile.absolutePath
   file('build/hotswap-launch.json').text=groovy.json.JsonOutput.toJson([java:javaExe])
  }
 }

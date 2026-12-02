@@ -28,8 +28,8 @@ public record DisplayMountPacket(BlockPos pos, int width, int drop, boolean side
         ServerPlayer player = context.get().getSender();
         context.get().setPacketHandled(true);
         if (player == null || !player.mayBuild() || player.isSpectator()) return;
-        if (!player.getItemInHand(InteractionHand.MAIN_HAND).is(org.mtr.mod.Items.BRUSH.get().data)
-                && !player.getItemInHand(InteractionHand.OFF_HAND).is(org.mtr.mod.Items.BRUSH.get().data)) return;
+        if (!(player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof org.mtr.item.ItemBrush)
+                && !(player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof org.mtr.item.ItemBrush)) return;
         if (!player.level().isLoaded(pos) || player.distanceToSqr(pos.getCenter()) > 64
                 || !player.level().mayInteract(player, pos)) return;
         BlockState state = player.level().getBlockState(pos);

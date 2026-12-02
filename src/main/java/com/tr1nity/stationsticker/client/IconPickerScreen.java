@@ -65,7 +65,7 @@ public class IconPickerScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double delta) {
         int totalRows = (ids.size() + columns() - 1) / columns();
         scrollRows = Math.max(0, Math.min(totalRows - visibleRows(), scrollRows - (int) Math.signum(delta)));
         return true;

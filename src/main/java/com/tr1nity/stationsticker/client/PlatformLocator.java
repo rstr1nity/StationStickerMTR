@@ -3,8 +3,8 @@ package com.tr1nity.stationsticker.client;
 import net.minecraft.core.BlockPos;
 import org.mtr.core.data.Platform;
 import org.mtr.core.data.Station;
-import org.mtr.mod.InitClient;
-import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.MTRClient;
+import org.mtr.client.MinecraftClientData;
 
 import javax.annotation.Nullable;
 
@@ -42,7 +42,7 @@ public final class PlatformLocator {
         // Sample the occupied column of a three-block stand and the one-block sign margin.
         // No unbounded nearest-station fallback: do not silently select another station.
         for(int y:new int[]{0,1,2,3,-1})for(int[] offset:new int[][]{{0,0},{1,0},{-1,0},{0,1},{0,-1}}){
-            var station=InitClient.findStation(new org.mtr.mapping.holder.BlockPos(pos.getX()+offset[0],pos.getY()+y,pos.getZ()+offset[1]));
+            var station=MTRClient.findStation(new BlockPos(pos.getX()+offset[0],pos.getY()+y,pos.getZ()+offset[1]));
             if(station!=null)return station;
         }
         return null;

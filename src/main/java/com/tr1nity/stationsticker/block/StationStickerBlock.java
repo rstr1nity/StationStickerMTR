@@ -20,6 +20,8 @@ import org.jetbrains.annotations.Nullable;
 
 
 public class StationStickerBlock extends BaseEntityBlock {
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return com.mojang.serialization.MapCodec.unit(this); }
+
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final DirectionProperty HORIZONTAL_FACING =
             DirectionProperty.create("horizontal_facing", Direction.Plane.HORIZONTAL);

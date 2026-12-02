@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import org.mtr.mod.InitClient;
+import org.mtr.MTRClient;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -73,9 +73,9 @@ public final class NetworkMapCache {
             "СХЕМА МЕТРО METRO NETWORK Station Sticker Вы здесь You are here Нет доступных линий MTR No MTR lines available0123456789…".codePoints().forEach(characters::add);
             NetworkMapFont font;
             try {
-                font = NetworkMapFont.load(id -> Minecraft.getInstance().getResourceManager().open(new ResourceLocation(id)), characters);
+                font = NetworkMapFont.load(id -> Minecraft.getInstance().getResourceManager().open(ResourceLocation.parse(id)), characters);
             } catch (java.io.IOException error) {
-                org.mtr.mod.Init.LOGGER.warn("Could not load Minecraft bitmap font for network map", error);
+                org.mtr.MTR.LOGGER.warn("Could not load Minecraft bitmap font for network map", error);
                 font = NetworkMapFont.fallback();
             }
             var image = NetworkMapPainter.paint(snapshot, stationId, language.startsWith("ru"), font, schematic ? 3 : NetworkMapPainter.spacingFor(snapshot));
@@ -91,7 +91,7 @@ public final class NetworkMapCache {
             GENERATING.remove(key);
             if (error != null) {
                 FAILED_UNTIL.put(key, System.currentTimeMillis() + 30_000);
-                org.mtr.mod.Init.LOGGER.error("Could not render Station Sticker network map", error);
+                org.mtr.MTR.LOGGER.error("Could not render Station Sticker network map", error);
                 return;
             }
             DynamicTexture texture = null;
@@ -110,7 +110,7 @@ public final class NetworkMapCache {
                 if (texture != null) texture.close();
                 else image.close();
                 FAILED_UNTIL.put(key, System.currentTimeMillis() + 30_000);
-                org.mtr.mod.Init.LOGGER.error("Could not upload Station Sticker network map", e);
+                org.mtr.MTR.LOGGER.error("Could not upload Station Sticker network map", e);
             }
         }));
         return null;

@@ -11,12 +11,12 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectIntImmutablePair;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import org.mtr.mapping.holder.*;
-import org.mtr.mod.Init;
-import org.mtr.mod.client.DynamicTextureCache;
-import org.mtr.mod.client.MinecraftClientData;
-import org.mtr.mod.config.Config;
-import org.mtr.mod.data.IGui;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.tr1nity.stationsticker.StationStickerMod;
+import org.mtr.client.DynamicTextureCache;
+import org.mtr.client.MinecraftClientData;
+import org.mtr.config.Config;
+import org.mtr.data.IGui;
 
 import java.util.function.BiConsumer;
 
@@ -130,7 +130,7 @@ public class SPBRouteMapGenerator implements IGui {
                     return null;
                 }
 
-                final NativeImage nativeImage = new NativeImage(NativeImageFormat.getAbgrMapped(), width, height, false);
+                final NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, width, height, false);
                 nativeImage.fillRect(0, 0, width, height, ARGB_WHITE);
 
                 final Object2ObjectOpenHashMap<String, ObjectOpenHashSet<StationPositionGrouped>> stationPositionsGrouped = new Object2ObjectOpenHashMap<>();
@@ -251,12 +251,12 @@ public class SPBRouteMapGenerator implements IGui {
 
                 return nativeImage;
             } else {
-                final NativeImage nativeImage = new NativeImage(NativeImageFormat.getAbgrMapped(), 1, 1, false);
-                nativeImage.setPixelColor(0, 0, transparentWhite ? 0 : ARGB_WHITE);
+                final NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, 1, 1, false);
+                nativeImage.setPixelRGBA(0, 0, transparentWhite ? 0 : ARGB_WHITE);
                 return nativeImage;
             }
         } catch (Exception e) {
-            Init.LOGGER.error("", e);
+            StationStickerMod.LOGGER.error("", e);
         }
 
         return null;
@@ -375,7 +375,7 @@ public class SPBRouteMapGenerator implements IGui {
     private static void drawLine(NativeImage nativeImage, int x, int y, int directionX, int directionY, int length, int color) {
         final int halfLineHeight = lineSize / 2;
         final int xWidth = directionX == 0 ? halfLineHeight : 0;
-        final int yWidth = directionX == 0 ? 0 : directionY == 0 ? halfLineHeight : Math.round(lineSize * MathHelper.getSquareRootOfTwoMapped() / 2);
+        final int yWidth = directionX == 0 ? 0 : directionY == 0 ? halfLineHeight : Math.round(lineSize * (float) Math.sqrt(2) / 2);
         final int yMin = y - halfLineHeight - (directionY < 0 ? length : 0) + 1;
         final int yMax = y + halfLineHeight + (directionY > 0 ? length : 0) - 1;
         final int drawOffset = directionX != 0 && directionY != 0 ? halfLineHeight : 0;
@@ -477,7 +477,7 @@ public class SPBRouteMapGenerator implements IGui {
         if (Utilities.isBetween(x, 0, nativeImage.getWidth() - 1) && Utilities.isBetween(y, 0, nativeImage.getHeight() - 1)) {
             final float percent = (float) ((color >> 24) & 0xFF) / 0xFF;
             if (percent > 0) {
-                final int existingPixel = nativeImage.getColor(x, y);
+                final int existingPixel = nativeImage.getPixelRGBA(x, y);
                 final boolean existingTransparent = ((existingPixel >> 24) & 0xFF) == 0;
                 final int r1 = existingTransparent ? 0xFF : (existingPixel & 0xFF);
                 final int g1 = existingTransparent ? 0xFF : ((existingPixel >> 8) & 0xFF);
@@ -494,7 +494,7 @@ public class SPBRouteMapGenerator implements IGui {
 
     private static void drawPixelSafe(NativeImage nativeImage, int x, int y, int color) {
         if (Utilities.isBetween(x, 0, nativeImage.getWidth() - 1) && Utilities.isBetween(y, 0, nativeImage.getHeight() - 1)) {
-            nativeImage.setPixelColor(x, y, invertColor(color));
+            nativeImage.setPixelRGBA(x, y, invertColor(color));
         }
     }
 
@@ -505,8 +505,8 @@ public class SPBRouteMapGenerator implements IGui {
     private static void clearColor(NativeImage nativeImage, int color) {
         for (int x = 0; x < nativeImage.getWidth(); x++) {
             for (int y = 0; y < nativeImage.getHeight(); y++) {
-                if (nativeImage.getColor(x, y) == color) {
-                    nativeImage.setPixelColor(x, y, 0);
+                if (nativeImage.getPixelRGBA(x, y) == color) {
+                    nativeImage.setPixelRGBA(x, y, 0);
                 }
             }
         }

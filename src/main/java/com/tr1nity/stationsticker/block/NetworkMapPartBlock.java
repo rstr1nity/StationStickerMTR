@@ -28,23 +28,22 @@ public class NetworkMapPartBlock extends Block {
         return NetworkMapBlock.shape(state.getValue(NetworkMapBlock.FACING), state.getValue(HORIZONTAL) - 1, state.getValue(ROW));
     }
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
-    @Override public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+    @Override public net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         BlockPos main = mainPos(pos, state);
         BlockState mainState = level.getBlockState(main);
-        return mainState.getBlock() instanceof NetworkMapBlock block ? block.use(mainState, level, main, player, hand, hit) : net.minecraft.world.InteractionResult.PASS;
+        return mainState.getBlock() instanceof NetworkMapBlock block ? block.useItemOn(heldStack, mainState, level, main, player, hand, hit) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
-    @Override public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    @Override public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
         BlockState main = level.getBlockState(mainPos(pos, state));
         return main.getBlock() instanceof NetworkMapBlock ? new ItemStack(main.getBlock()) : ItemStack.EMPTY;
     }
-    @Override public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         BlockPos main = mainPos(pos, state);
         if (!level.isClientSide && level.getBlockState(main).getBlock() instanceof NetworkMapBlock) {
             if (player.isCreative()) level.setBlock(main, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
             else level.destroyBlock(main, true, player);
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState target, boolean moving) {
         if (!state.is(target.getBlock())) {

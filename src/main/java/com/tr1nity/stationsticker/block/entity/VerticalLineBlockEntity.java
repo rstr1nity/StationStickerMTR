@@ -11,9 +11,9 @@ public class VerticalLineBlockEntity extends BlockEntity {
     private com.tr1nity.stationsticker.block.VerticalLineSettings settings=com.tr1nity.stationsticker.block.VerticalLineSettings.DEFAULT;
     public com.tr1nity.stationsticker.block.VerticalLineSettings settings(){return settings;}
     public void applySettings(com.tr1nity.stationsticker.block.VerticalLineSettings value){settings=value;setChanged();if(level!=null)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),2);}
-    @Override protected void saveAdditional(net.minecraft.nbt.CompoundTag tag){super.saveAdditional(tag);tag.put("Settings",settings.save());}
-    @Override public void load(net.minecraft.nbt.CompoundTag tag){super.load(tag);settings=com.tr1nity.stationsticker.block.VerticalLineSettings.load(tag.getCompound("Settings"));}
-    @Override public net.minecraft.nbt.CompoundTag getUpdateTag(){return saveWithoutMetadata();}
+    @Override protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries){super.saveAdditional(tag, registries);tag.put("Settings",settings.save());}
+    @Override public void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries){super.loadAdditional(tag, registries);settings=com.tr1nity.stationsticker.block.VerticalLineSettings.load(tag.getCompound("Settings"));}
+    @Override public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries){return saveWithoutMetadata(registries);}
     @Override public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
     @Override public AABB getRenderBoundingBox() { return new AABB(worldPosition).inflate(2).expandTowards(0, 2, 0); }
 }

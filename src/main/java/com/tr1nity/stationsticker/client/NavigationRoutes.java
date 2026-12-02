@@ -1,7 +1,7 @@
 package com.tr1nity.stationsticker.client;
 
 import org.mtr.core.data.SimplifiedRoute;
-import org.mtr.mod.client.MinecraftClientData;
+import org.mtr.client.MinecraftClientData;
 import java.util.*;
 
 /** Shared ordered services and stop status for navigation displays. */

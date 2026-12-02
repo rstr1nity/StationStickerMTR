@@ -23,6 +23,8 @@ import java.util.Map;
 
 // Напольный стенд: 3 клетки по ширине, 4 по высоте; основной блок внизу по центру.
 public class NetworkMapBlock extends BaseEntityBlock {
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return com.mojang.serialization.MapCodec.unit(this); }
+
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty SCHEMATIC = net.minecraft.world.level.block.state.properties.BooleanProperty.create("schematic");
     public static final float RADIUS = 1.45f;
@@ -47,15 +49,15 @@ public class NetworkMapBlock extends BaseEntityBlock {
         return result;
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, SCHEMATIC); }
-    @Override public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos,
+    @Override public net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack heldStack, BlockState state, Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
-        if (!player.mayBuild() || !player.getItemInHand(hand).is(org.mtr.mod.Items.BRUSH.get().data)) return net.minecraft.world.InteractionResult.PASS;
+        if (!player.mayBuild() || !(player.getItemInHand(hand).getItem() instanceof org.mtr.item.ItemBrush)) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide) {
             boolean schematic = !state.getValue(SCHEMATIC);
             level.setBlock(pos, state.setValue(SCHEMATIC, schematic), Block.UPDATE_ALL);
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("display.stationsticker.network_map.mode." + (schematic ? "schematic" : "world")), true);
         }
-        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         if (context.getClickedFace() != Direction.UP) return null;

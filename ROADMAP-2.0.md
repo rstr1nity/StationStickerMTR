@@ -219,3 +219,9 @@ MTR хранит последовательность платформ в каж
 ### Исправление меню Fabric 1.20.4 — 2026-12-01
 
 GitHub #2 воспроизведён на опубликованном lu0Db1XI: NoSuchMethodError в DisplayWidthScreen.method_25420. В Minecraft 1.20.4 Screen.renderBackground принимает GuiGraphics, int, int, float вместо одного GuiGraphics в 1.20.1. Во всех пяти меню фон теперь рисуется напрямую fillGradient, без изменившегося API. Forge/Fabric build успешны; реальная отрисовка DisplayWidthScreen, VerticalLineScreen, NavSignScreen, ExitIconsScreen, IconPickerScreen прошла в клиентах Fabric 1.20.1 и 1.20.4. Полный перезапуск нужен для установки нового JAR. Для ручной проверки есть Fabric-1.20.4-fixed.cmd; опубликованный старый JAR остаётся в отдельном запуске reproduce-crash. Обновление на сайты пока не загружалось. Ветка 1.19.2 в старой временной рабочей папке имеет удалённые исходники и не изменялась.
+
+### Fabric 1.21.1 — 2026-12-02
+
+Порт в отдельной ветке feature/1.21.1-fabric: Java21, FabricLoader0.19.5, FAPI0.116.7, MTR4.1.0-beta.2. NativeMTRAPI иMinecraftGUI/vertex/block/entity/network/datapack API адаптированы, старая раскладка не менялась. build — BUILD SUCCESSFUL. Клиент:8рендереров,шрифты,текстура,5менюипрокруткаPASS. Сервер:8блоков/сущностей/рецептов,settingspacket,2NBTpersist,2BEpacketcodec,4partdestroyPASS. Первые попытки выявили некорректные тестовые фикстуры (AIR вместо реального блока; getUpdatePacket у entity безlevel), они исправлены, финальные прогоны прошли. Проверять строкиPASS, а не толькоexitcodeGradle.
+
+Полноценная ручная проверка в мире MTR остаётся; для неё Fabric-1.21.1.cmd и копия тестового мира с Заводом/Автово. Для смены версии или новогоJAR нужен полный перезапуск. NeoForgeаддона не готов; Forge1.21.1 MTRнеопубликован. Старые поддерживаемые версии собираются отдельно, широкий ABIдиапазон не заявляется. На сайты эти новые файлы не загружены.

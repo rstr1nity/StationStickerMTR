@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "IGI",
-    "GLG",
-    "IGI"
+    "GGG",
+    "ILI",
+    "GGG"
   ],
   "key": {
     "I": {
@@ -17,7 +17,7 @@
     }
   },
   "result": {
-    "item": "stationsticker:direction_sign",
-    "count": 4
+    "count": 4,
+    "id": "stationsticker:nav_sign"
   }
 }
