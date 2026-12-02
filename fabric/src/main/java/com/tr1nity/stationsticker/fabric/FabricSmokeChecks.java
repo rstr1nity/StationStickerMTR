@@ -20,6 +20,7 @@ public final class FabricSmokeChecks {
    var packet=new com.tr1nity.stationsticker.network.VerticalLineSettingsPacket(BlockPos.ZERO,settings);
    var buf=net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
    try{packet.encode(buf);if(!packet.equals(new com.tr1nity.stationsticker.network.VerticalLineSettingsPacket(buf)))throw new AssertionError("Settings packet roundtrip");}finally{buf.release();}
+   FabricInteractionSmoke.check(server);
    com.tr1nity.stationsticker.StationStickerMod.LOGGER.info("FABRIC SMOKE PASS: 8 blocks and block entities, 8 recipes with resolved ingredients, registration and settings packet roundtrip");
    server.execute(()->server.halt(false));
   });
