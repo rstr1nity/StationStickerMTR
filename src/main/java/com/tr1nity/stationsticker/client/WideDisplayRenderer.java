@@ -2,7 +2,7 @@ package com.tr1nity.stationsticker.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import com.tr1nity.stationsticker.block.DisplayAttachment;
 import com.tr1nity.stationsticker.block.WideDisplayBlock;
 import com.tr1nity.stationsticker.client.display.SlideCanvas;
@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import com.mojang.math.Matrix4f;
+import org.joml.Matrix4f;
 
 // Корпус широкого экрана (WideDisplayBlock): скруглённый корпус, подвес, экран с одной или двух сторон.
 // Содержимое экрана рисует наследник на холсте SlideCanvas.
@@ -70,7 +70,7 @@ public abstract class WideDisplayRenderer<T extends BlockEntity> implements Bloc
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(-facing.toYRot()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
 
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.text(WHITE));
         Matrix4f pose = poseStack.last().pose();
@@ -103,7 +103,7 @@ public abstract class WideDisplayRenderer<T extends BlockEntity> implements Bloc
             // У подвесного экрана лицевая сторона с обеих сторон
             poseStack.pushPose();
             poseStack.translate((left + right) / 2, 0, 0);
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(180));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180));
             poseStack.translate(-(left + right) / 2, 0, 0);
             drawScreen(entity, poseStack, bufferSource, true, left, bottom, right, top, front);
             poseStack.popPose();

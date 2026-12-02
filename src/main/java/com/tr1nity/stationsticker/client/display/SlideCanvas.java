@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import com.mojang.math.Matrix4f;
+import org.joml.Matrix4f;
 
 // Холст экрана в пикселях шрифта: начало в левом верхнем углу, y вниз.
 // Прозрачность задаётся переходом и применяется ко всему, что рисует слайд.
@@ -328,7 +328,7 @@ public final class SlideCanvas {
         poseStack.translate(alignRight ? x - textWidth : x, y, 0);
         poseStack.scale(scale, scale, scale);
         Minecraft.getInstance().font.drawInBatch(text, 0, 0, (textAlpha << 24) | (color & 0xFFFFFF), shadow,
-                poseStack.last().pose(), bufferSource, false, 0, LightTexture.FULL_BRIGHT);
+                poseStack.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
     }
 }

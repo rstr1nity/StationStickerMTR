@@ -47,12 +47,11 @@ public class ExitIconsScreen extends Screen {
         for (int i = 0; i < NavSignSettings.EXIT_ITEMS; i++) {
             if (i + 1 >= destinations.size()) break; // первое направление - улица, у неё значка нет
             int index = i;
-            addRenderableWidget(new Button(x + ICON_SIZE + 6, y + ROW_HEIGHT * i, ROW_WIDTH - ICON_SIZE - 6, 20, Component.literal(StationNames.primary(destinations.get(i + 1))),
-                            button -> minecraft.setScreen(new IconPickerScreen(this, icons().get(index), id -> {
+            addRenderableWidget(Button.builder(Component.literal(StationNames.primary(destinations.get(i + 1))), button -> minecraft.setScreen(new IconPickerScreen(this, icons().get(index), id -> {
                                 parent.setSettings(parent.settings().withIcon(right, index, id));
-                            }))));
+                            }))).bounds(x + ICON_SIZE + 6, y + ROW_HEIGHT * i, ROW_WIDTH - ICON_SIZE - 6, 20).build());
         }
-        addRenderableWidget(new Button(x, y + ROW_HEIGHT * NavSignSettings.EXIT_ITEMS + 8, ROW_WIDTH, 20, CommonComponents.GUI_DONE, button -> minecraft.setScreen(parent)));
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> minecraft.setScreen(parent)).bounds(x, y + ROW_HEIGHT * NavSignSettings.EXIT_ITEMS + 8, ROW_WIDTH, 20).build());
     }
 
     @Override

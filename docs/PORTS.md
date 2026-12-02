@@ -1,3 +1,20 @@
+# Forge и Fabric: порт Minecraft 1.19.4
+
+Актуальная проверка **2026-12-02**. Ветка `feature/1.19.4-fabric`, Java 17, MTR 4.0.5 у обоих загрузчиков. Forge 45.4.0; Fabric Loader 0.16.9 + Fabric API 0.87.2+1.19.4. Версии только в gradle.properties. Диапазон Minecraft `[1.19.4,1.20)` — отдельный jar для 1.19.4, не общий файл с 1.19.2.
+
+- Forge: `./gradlew build`, результат `build/libs/StationStickerMTR-2.1.0+1.19.4.jar`.
+- Fabric: из `fabric` выполнить `./gradlew build`, результат `fabric/build/libs/StationStickerMTR-Fabric-2.1.0+1.19.4.jar`.
+- Оба итоговых build — **BUILD SUCCESSFUL**, логи: `build/forge-1.19.4-final.log`, `fabric/build-1.19.4-final.log`.
+- Fabric client: `./gradlew runClient -PsmokeClient=true`, лог `fabric/smoke-client-1.19.4.log` — **BUILD SUCCESSFUL**; отрисованы все пять меню, проверена реальная прокрутка через Screen, 8 рендереров, bitmap font и загрузка динамической текстуры.
+- Fabric server: `./gradlew runServer -Psmoke=true`, лог `fabric/smoke-server-1.19.4.log` — **BUILD SUCCESSFUL**; 8 блоков/сущностей и рецептов, roundtrip пакета настроек, сохранение/загрузка настроек блока NBT и действия разрушения четырёх типов составных частей с удалением владельца. Тестовый сервер изолирован в run-server, localhost:25593.
+- **Forge проверен только компиляцией и сборкой**. Это не подтверждение игрового запуска/рендера Forge и не заменяет ручную проверку пользователя.
+
+Адаптации API: JOML, Button.builder, Font.DisplayMode, позиционный biome precipitation, строковый язык, новые реестры, SoundEvent factory; GUI остаётся на PoseStack. Творческая вкладка регистрируется через CreativeModeTabEvent.Register у Forge и собственный Fabric overlay ModTabs. Подготовка общих исходников исключает этот overlay синхронно с HotSwap.java. Resource/data pack formats 13/12 по официальному changelog Mojang.
+
+Обычный клиент Fabric: `./gradlew runClient` из fabric. Быстрый запуск `Fabric-1.19.4-hot-swap.cmd`, debugger **5009**; структурные изменения требуют полного перезапуска. Проверка watcher инструментом javac прошла; сам JDI hot swap на 1.19.4 отдельно не прогонялся. Полный перезапуск обязателен при замене jar. Протокол остаётся 8. Новые сборки на сайты не загружались.
+
+## История прежних веток (не текущая матрица совместимости)
+
 # Forge и Fabric: сборка 2.1.0
 
 Одна ветка — одна версия Minecraft. В текущей ветке: **1.19.2**. Ветки разных MC не объединять. Forge использует основной проект; Fabric — отдельную сборку `fabric/`, которая берёт общие исходники и ресурсы из основного проекта этой же ветки. Дублировать схемы, текстуры и алгоритмы для загрузчиков не требуется.

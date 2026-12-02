@@ -19,9 +19,6 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.function.Supplier;
 
 public class ModBlocks {
-    public static final net.minecraft.world.item.CreativeModeTab STICKER_TAB = new net.minecraft.world.item.CreativeModeTab("stationsticker") {
-        @Override public net.minecraft.world.item.ItemStack makeIcon(){return new net.minecraft.world.item.ItemStack(STATION_STICKER.get());}
-    };
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, StationStickerMod.MOD_ID);
 
@@ -70,7 +67,7 @@ public class ModBlocks {
         RegistryObject<T> registeredBlock = BLOCKS.register(name, block);
 
         // Регистрация предмета для блока
-        ITEMS.register(name, () -> new BlockItem(registeredBlock.get(), new Item.Properties().tab(STICKER_TAB)));
+        ITEMS.register(name, () -> new BlockItem(registeredBlock.get(), new Item.Properties()));
 
         return registeredBlock;
     }

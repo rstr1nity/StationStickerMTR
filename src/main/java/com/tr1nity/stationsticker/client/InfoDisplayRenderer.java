@@ -58,7 +58,7 @@ public class InfoDisplayRenderer extends WideDisplayRenderer<InfoDisplayBlockEnt
 
     private static WeatherSlide.Condition condition(Level level, BlockPos pos) {
         if (!level.isRaining()) return WeatherSlide.Condition.CLEAR;
-        if (level.getBiome(pos).value().getPrecipitation() == Biome.Precipitation.SNOW) return WeatherSlide.Condition.SNOW;
+        if (level.getBiome(pos).value().getPrecipitationAt(pos) == Biome.Precipitation.SNOW) return WeatherSlide.Condition.SNOW;
         return level.isThundering() ? WeatherSlide.Condition.THUNDER : WeatherSlide.Condition.RAIN;
     }
 

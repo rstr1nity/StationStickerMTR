@@ -14,7 +14,7 @@ public final class StationNames {
     // если его нет - первая часть (латинское название показывается одно, без второй строки)
     public static String primary(String name) {
         String[] parts = withoutNote(name).split("\\|");
-        if (!Minecraft.getInstance().getLanguageManager().getSelected().getCode().startsWith("ru")) {
+        if (!Minecraft.getInstance().getLanguageManager().getSelected().startsWith("ru")) {
             String translated = english(parts);
             if (!translated.isEmpty()) return translated;
         }
@@ -44,7 +44,7 @@ public final class StationNames {
     public static String forCurrentLanguage(String name) {
         name = withoutNote(name);
         String[] parts = name.split("\\|");
-        boolean russian = Minecraft.getInstance().getLanguageManager().getSelected().getCode().startsWith("ru");
+        boolean russian = Minecraft.getInstance().getLanguageManager().getSelected().startsWith("ru");
         for (String part : parts) {
             if (!part.isBlank() && (russian ? hasCyrillic(part) : isLatin(part))) {
                 return part.trim();

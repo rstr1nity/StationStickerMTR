@@ -17,7 +17,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.mtr.core.data.Station;
 import org.mtr.mod.client.MinecraftClientData;
 import org.mtr.core.data.Position;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
+import net.minecraft.client.gui.Font;
+import org.joml.Vector3f;
 
 public class StationStickerRenderer implements BlockEntityRenderer<StationStickerBlockEntity> {
 
@@ -125,8 +127,7 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
 
         return new int[]{length, index};
     }
-    private void renderSticker(StationStickerBlockEntity entity,
-                               PoseStack poseStack, MultiBufferSource bufferSource,
+    private void renderSticker(StationStickerBlockEntity entity, PoseStack poseStack, MultiBufferSource bufferSource,
                                Direction facing, String stationName,
                                int stationColor, int packedLight,
                                int lineLength, int indexInLine) {
@@ -174,8 +175,7 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
     private float getLineSign(BlockState state, Direction facing) {
         PoseStack rotation = new PoseStack();
         applyFacingRotation(rotation, state, facing);
-        Vector3f localX = new Vector3f(1, 0, 0);
-        localX.transform(rotation.last().normal());
+        Vector3f localX = rotation.last().pose().transformDirection(new Vector3f(1, 0, 0));
         Direction lineDir = getLineDirection(state, facing);
         return Math.round(localX.x() * lineDir.getStepX() + localX.z() * lineDir.getStepZ());
     }
@@ -184,7 +184,7 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
 // ПРАВИЛЬНЫЙ поворот для каждой стороны
         if (facing == Direction.UP) {
             // 1. Наклоняем блок
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(-90));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90));
 
             // 2. Получаем горизонтальное направление (куда смотрел игрок)
             Direction horizontal = state.getValue(StationStickerBlock.HORIZONTAL_FACING);
@@ -192,33 +192,33 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
             // 3. ПРАВИЛЬНЫЙ поворот для каждой стороны:
             switch (horizontal) {
                 case NORTH:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(270));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(270));
                     break;
                 case SOUTH:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(90));// текст смотрит на север
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(90));// текст смотрит на север
                     break;
                 case EAST:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(180));
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(0));// текст смотрит на запад
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(180));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(0));// текст смотрит на запад
                     break;
                 case WEST:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(0));// текст смотрит на восток
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(0));// текст смотрит на восток
                     break;
             }
 
 
-            poseStack.mulPose(Vector3f.ZP.rotationDegrees(-90));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(-90));
 
             poseStack.translate(0, 0, -0.48f);
         }
         else if (facing == Direction.DOWN) {
             // 1. Наклоняем блок (кладём на потолок)
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(90));
+            poseStack.mulPose(Axis.XP.rotationDegrees(90));
 
             // 2. Получаем горизонтальное направление (куда смотрел игрок)
             Direction horizontal = state.getValue(StationStickerBlock.HORIZONTAL_FACING);
@@ -226,27 +226,27 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
             // 3. ПРАВИЛЬНЫЙ поворот для каждой стороны:
             switch (horizontal) {
                 case NORTH:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(270));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(270));
                     break;
                 case SOUTH:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(90));// текст смотрит на север
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(90));// текст смотрит на север
                     break;
                 case EAST:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(0));// текст смотрит на запад
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(0));// текст смотрит на запад
                     break;
                 case WEST:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(180));
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(0));// текст смотрит на восток
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(180));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(0));// текст смотрит на восток
                     break;
             }
 
 
-            poseStack.mulPose(Vector3f.ZP.rotationDegrees(-90));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(-90));
 
             poseStack.translate(0, 0, -0.48f);
         }
@@ -254,16 +254,16 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
             // Для всех стен - поворачиваем так, чтобы текст смотрел наружу от стены
             switch (facing) {
                 case NORTH:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(180));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(180));
                     break;
                 case SOUTH:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(0));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(0));
                     break;
                 case EAST:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(90));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(90));
                     break;
                 case WEST:
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(-90));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(-90));
                     break;
             }
             poseStack.translate(0, 0, -0.379f);
@@ -326,7 +326,7 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
                 false,
                 poseStack.last().pose(),
                 bufferSource,
-                false,
+                Font.DisplayMode.NORMAL,
                 0,
                 light
         );
@@ -335,7 +335,7 @@ public class StationStickerRenderer implements BlockEntityRenderer<StationSticke
                                    float x, float y, float width, float height,
                                    int color, int light, float zOffset) {
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.text(
-                new ResourceLocation("textures/misc/white.png")));
+                new ResourceLocation("minecraft", "textures/misc/white.png")));
 
         vertexConsumer.vertex(poseStack.last().pose(), x, y, zOffset)
                 .color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >> 24) & 255)

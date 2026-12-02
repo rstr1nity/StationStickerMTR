@@ -121,7 +121,7 @@ public class NavSignScreen extends Screen {
             }
         }
 
-        addRenderableWidget(new Button(x, y + ROW * row + 8, BUTTON_WIDTH, BUTTON_HEIGHT, CommonComponents.GUI_DONE, button -> save()));
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> save()).bounds(x, y + ROW * row + 8, BUTTON_WIDTH, BUTTON_HEIGHT).build());
     }
 
     // Выход для половины таблички и кнопка его значков
@@ -135,13 +135,12 @@ public class NavSignScreen extends Screen {
                 .withInitialValue(exitNames.contains(current) ? current : "")
                 .create(x, y + ROW * row, BUTTON_WIDTH - iconsWidth - 4, BUTTON_HEIGHT, Component.translatable(KEY + "exit." + side),
                         (button, value) -> settings = settings.withExit(right, value)));
-        addRenderableWidget(new Button(x + BUTTON_WIDTH - iconsWidth, y + ROW * row, iconsWidth, BUTTON_HEIGHT, Component.translatable(KEY + "icons"),
-                        button -> minecraft.setScreen(new ExitIconsScreen(this, right))));
+        addRenderableWidget(Button.builder(Component.translatable(KEY + "icons"), button -> minecraft.setScreen(new ExitIconsScreen(this, right))).bounds(x + BUTTON_WIDTH - iconsWidth, y + ROW * row, iconsWidth, BUTTON_HEIGHT).build());
         return row + 1;
     }
 
     private void addDisabled(int x, int y, Component text) {
-        Button button = new Button(x, y, BUTTON_WIDTH, BUTTON_HEIGHT, text, b -> {});
+        Button button = Button.builder(text, b -> {}).bounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT).build();
         button.active = false;
         addRenderableWidget(button);
     }

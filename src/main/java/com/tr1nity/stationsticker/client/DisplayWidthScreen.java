@@ -57,7 +57,7 @@ public class DisplayWidthScreen extends Screen {
                     Component.translatable("gui.stationsticker.display.sound"), (button, value) -> sound = value));
             y += 24;
         }
-        addRenderableWidget(new Button(x,y+8,WIDGET_WIDTH,WIDGET_HEIGHT,CommonComponents.GUI_DONE,button->save()));
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button->save()).bounds(x, y+8, WIDGET_WIDTH, WIDGET_HEIGHT).build());
     }
 
     private void save() {

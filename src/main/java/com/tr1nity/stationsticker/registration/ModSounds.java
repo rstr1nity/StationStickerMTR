@@ -13,5 +13,5 @@ public class ModSounds {
 
     // Сигнал табло прибытия перед приходом поезда (файл sounds/arrival_chime.ogg)
     public static final RegistryObject<SoundEvent> ARRIVAL_CHIME = SOUNDS.register("arrival_chime",
-            () -> new SoundEvent(new ResourceLocation(StationStickerMod.MOD_ID, "arrival_chime")));
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(StationStickerMod.MOD_ID, "arrival_chime")));
 }

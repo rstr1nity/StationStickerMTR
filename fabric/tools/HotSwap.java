@@ -14,7 +14,7 @@ public class HotSwap {
   return result;
  }
  static void sync() throws Exception {
-  Set<String> excluded=Set.of("StationStickerMod.java","ClientModEvents.java","ClientCacheEvents.java","ModNetwork.java");
+  Set<String> excluded=Set.of("StationStickerMod.java","ClientModEvents.java","ClientCacheEvents.java","ModNetwork.java","ModTabs.java");
   try(var walk=Files.walk(shared)){for(Path p:walk.filter(p->p.toString().endsWith(".java")).toList()){
    if(excluded.contains(p.getFileName().toString()))continue;
    String text=Files.readString(p).replace("javax.annotation.Nullable","org.jetbrains.annotations.Nullable");

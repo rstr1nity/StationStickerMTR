@@ -23,6 +23,7 @@ public class StationStickerMod {
         ModBlocks.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
+        modEventBus.addListener(com.tr1nity.stationsticker.registration.ModTabs::register);
         ModNetwork.register();
 
         LOGGER.info("Station Sticker Addon initialized");

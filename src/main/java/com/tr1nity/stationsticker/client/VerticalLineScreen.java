@@ -18,8 +18,8 @@ public final class VerticalLineScreen extends Screen {
     private int page;
     private List<org.mtr.core.data.SimplifiedRoute> routes=List.of();
     public VerticalLineScreen(VerticalLineBlockEntity entity){super(Component.literal(""));this.entity=entity;routeId=entity.settings().routeId();icons.putAll(entity.settings().icons());}
-    private String tr(String ru,String en){return minecraft.getLanguageManager().getSelected().getCode().startsWith("ru")?ru:en;}
-    private void button(String text,int x,int y,int w,Runnable action){addRenderableWidget(new Button(x,y,w,20,Component.literal(text),b->action.run()));}
+    private String tr(String ru,String en){return minecraft.getLanguageManager().getSelected().startsWith("ru")?ru:en;}
+    private void button(String text,int x,int y,int w,Runnable action){addRenderableWidget(Button.builder(Component.literal(text), b->action.run()).bounds(x, y, w, 20).build());}
     private int count(){return Math.max(1,(height-125)/26);}
     private org.mtr.core.data.SimplifiedRoute selected(){return routes.stream().filter(r->r.getId()==routeId).findFirst().orElse(routes.isEmpty()?null:routes.get(Math.floorMod(entity.getBlockState().getValue(com.tr1nity.stationsticker.block.VerticalLineBlock.ROUTE),routes.size())));}
     @Override protected void init(){
