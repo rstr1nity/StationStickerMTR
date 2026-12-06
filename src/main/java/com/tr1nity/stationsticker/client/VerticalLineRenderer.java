@@ -14,45 +14,16 @@ import java.util.*;
 
 public final class VerticalLineRenderer implements BlockEntityRenderer<VerticalLineBlockEntity> {
     private static final ResourceLocation WHITE=new ResourceLocation("minecraft","textures/misc/white.png");
-    private record Entry(VerticalLineData data,ResourceLocation texture) {}
-    private static final Map<net.minecraft.core.BlockPos, Entry> TEXTURES=new LinkedHashMap<>();
-    private static Object world;
     public VerticalLineRenderer(BlockEntityRendererProvider.Context context) {}
-    public static void reset(){TEXTURES.values().forEach(e->Minecraft.getInstance().getTextureManager().release(e.texture()));TEXTURES.clear();world=null;}
-    private static ResourceLocation texture(VerticalLineBlockEntity entity){
-        if(world!=entity.getLevel()){reset();world=entity.getLevel();}
-        var pos=entity.getBlockPos();var previous=TEXTURES.get(pos);
-        // Re-evaluate routes on a staggered two-second interval, including while trains are stopped.
-        if(previous!=null && (entity.getLevel().getGameTime()+pos.asLong())%40!=0) return previous.texture();
-        var data=VerticalLineData.at(pos,entity.getBlockState().getValue(VerticalLineBlock.ROUTE));
-        if(previous!=null && Objects.equals(data,previous.data())) return previous.texture();
-        Set<Integer> chars=new HashSet<>();"MTR↑По часовой стрелке Против часовой стрелки Посадки нет Clockwise Counterclockwise No boarding".codePoints().forEach(chars::add);
-        if(data!=null){data.heading().codePoints().forEach(chars::add);data.number().codePoints().forEach(chars::add);data.allStops().forEach(s->{(s.name()+s.secondary()).codePoints().forEach(chars::add);s.transfers().forEach(t->t.number().codePoints().forEach(chars::add));});data.legend().forEach(t->(t.name()+t.number()).codePoints().forEach(chars::add));}
-        try{
-            var font=NetworkMapFont.load(id->Minecraft.getInstance().getResourceManager().open(new ResourceLocation(id)),chars);
-            Map<String,java.awt.image.BufferedImage> icons=new HashMap<>();
-            if(data!=null)for(var stop:data.allStops())for(String id:stop.icons())if(!icons.containsKey(id)){
-                var sign=com.tr1nity.stationsticker.client.display.MtrSigns.get(id);if(sign==null)continue;
-                try(var input=Minecraft.getInstance().getResourceManager().open(sign.texture())){
-                    icons.put(id,VerticalLineIconImages.read(input,sign.background(),sign.flip()));
-                }catch(java.io.IOException ignored){}
-            }
-            var image=VerticalLinePainter.paint(data,font,icons);icons.values().forEach(java.awt.image.BufferedImage::flush);
-            var nativeImage=NetworkMapImages.create(image);image.flush();
-            var texture=Minecraft.getInstance().getTextureManager().register("stationsticker_vertical_line",new DynamicTexture(nativeImage));
-            if(previous!=null)Minecraft.getInstance().getTextureManager().release(previous.texture());
-            TEXTURES.put(pos.immutable(),new Entry(data,texture));
-            while(TEXTURES.size()>8){var it=TEXTURES.entrySet().iterator();var first=it.next();Minecraft.getInstance().getTextureManager().release(first.getValue().texture());it.remove();}
-            return texture;
-        }catch(java.io.IOException error){org.mtr.mod.Init.LOGGER.error("Could not draw vertical line diagram",error);return previous==null?WHITE:previous.texture();}
-    }
+    public static void reset(){VerticalLineTextures.reset();}
+    public static void tick(){VerticalLineTextures.tick();}
     @Override public void render(VerticalLineBlockEntity e,float tick,PoseStack poses,MultiBufferSource buffers,int light,int overlay){
         poses.pushPose();poses.translate(.5,0,.5);poses.mulPose(Vector3f.YP.rotationDegrees(-e.getBlockState().getValue(VerticalLineBlock.FACING).toYRot()));
         boolean wall=e.getBlockState().getValue(VerticalLineBlock.WALL);
         if(wall)poses.translate(0,0,-.41);
         if(!wall)panel(poses,buffers,WHITE,-.46f,0,.46f,.55f,.22f,0xFF202124,light);
         panel(poses,buffers,WHITE,-.46f,wall?.05f:.5f,.46f,2.95f,.08f,0xFF303237,light);
-        ResourceLocation texture=texture(e);
+        ResourceLocation texture=VerticalLineTextures.get(e);
         for(int side=0;side<(wall?1:2);side++){
             poses.pushPose();if(side==1)poses.mulPose(Vector3f.YP.rotationDegrees(180));
             surface(buffers.getBuffer(RenderType.text(texture)),poses.last().pose(),-.425f,wall?.09f:.59f,.425f,2.91f,.081f,0xFFFFFFFF,LightTexture.FULL_BRIGHT,.11f);

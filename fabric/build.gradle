@@ -75,3 +75,7 @@ tasks.register('exportHotSwap') {
   file('build/hotswap-launch.json').text=groovy.json.JsonOutput.toJson([java:javaExe])
  }
 }
+loom.runs.client {
+ vmArg "-Dstationsticker.diagramSmoke=${project.findProperty('diagramSmoke') ?: 'false'}"
+ if(project.findProperty('diagramSmoke')=='true') runDir('run-diagram-smoke')
+}

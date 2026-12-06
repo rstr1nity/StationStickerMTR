@@ -19,14 +19,17 @@ public final class NetworkMapCache {
     private static NetworkMapData data;
     private static final LinkedHashMap<String, ResourceLocation> TEXTURES = new LinkedHashMap<>(16, 0.75f, true);
     private static final Map<String, Long> TEXTURE_BYTES = new HashMap<>();
+    private static final Map<String, Long> LAST_USED = new HashMap<>();
+    private static long cleaned;
     private static final Set<String> GENERATING = new HashSet<>();
     private static final Map<String, Long> FAILED_UNTIL = new HashMap<>();
     private NetworkMapCache() {}
 
     public static void reset() {
+        PlatformLocator.reset(); NavigationRoutes.reset();
         generation++;
         TEXTURES.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
-        TEXTURES.clear(); TEXTURE_BYTES.clear(); GENERATING.clear(); FAILED_UNTIL.clear(); data = null; requested = 0; connection = null; dimension = "";
+        TEXTURES.clear(); TEXTURE_BYTES.clear(); LAST_USED.clear(); GENERATING.clear(); FAILED_UNTIL.clear(); data = null; requested = 0; connection = null; dimension = "";
     }
     private static void ensureWorld() {
         Minecraft mc = Minecraft.getInstance();
@@ -40,7 +43,7 @@ public final class NetworkMapCache {
         if (!dimension.equals(world)) return;
         if (!snapshot.equals(data)) {
             TEXTURES.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
-            TEXTURES.clear(); TEXTURE_BYTES.clear(); GENERATING.clear(); FAILED_UNTIL.clear(); generation++; data = snapshot;
+            TEXTURES.clear(); TEXTURE_BYTES.clear(); LAST_USED.clear(); GENERATING.clear(); FAILED_UNTIL.clear(); generation++; data = snapshot;
         }
     }
     public static NetworkMapData snapshot(BlockPos pos) {
@@ -52,6 +55,22 @@ public final class NetworkMapCache {
         }
         return data;
     }
+    public static void tick() {
+        ensureWorld();
+        long now = System.currentTimeMillis();
+        if (now - cleaned < 1000) return;
+        cleaned = now;
+        // Expire idle maps, never cycle through still-visible maps when the cache fills.
+        var expired = LAST_USED.entrySet().iterator();
+        while (expired.hasNext()) {
+            var entry = expired.next();
+            if (now - entry.getValue() <= 30_000 || GENERATING.contains(entry.getKey())) continue;
+            ResourceLocation old = TEXTURES.remove(entry.getKey());
+            if (old != null) Minecraft.getInstance().getTextureManager().release(old);
+            TEXTURE_BYTES.remove(entry.getKey()); FAILED_UNTIL.remove(entry.getKey()); expired.remove();
+        }
+    }
+
     public static ResourceLocation texture(BlockPos pos) {
         snapshot(pos);
         long now = System.currentTimeMillis();
@@ -62,6 +81,8 @@ public final class NetworkMapCache {
         var state = Minecraft.getInstance().level.getBlockState(pos);
         boolean schematic = state.hasProperty(com.tr1nity.stationsticker.block.NetworkMapBlock.SCHEMATIC) && state.getValue(com.tr1nity.stationsticker.block.NetworkMapBlock.SCHEMATIC);
         String key = stationId + ":" + language + ":" + schematic;
+        LAST_USED.put(key, now);
+        tick();
         ResourceLocation found = TEXTURES.get(key);
         if (found != null || GENERATING.size() >= 2 || FAILED_UNTIL.getOrDefault(key, 0L) > now || !GENERATING.add(key)) return found;
         NetworkMapData snapshot = data;
@@ -101,10 +122,16 @@ public final class NetworkMapCache {
                 ResourceLocation id = Minecraft.getInstance().getTextureManager().register("stationsticker_network_map", texture);
                 TEXTURES.put(key, id);
                 TEXTURE_BYTES.put(key, bytes);
-                while (TEXTURES.size() > 8 || TEXTURE_BYTES.values().stream().mapToLong(Long::longValue).sum() > 128L * 1024 * 1024) {
+                while (TEXTURE_BYTES.values().stream().mapToLong(Long::longValue).sum() > 128L * 1024 * 1024) {
                     var iterator = TEXTURES.entrySet().iterator();
-                    var oldest = iterator.next(); TEXTURE_BYTES.remove(oldest.getKey());
-                    Minecraft.getInstance().getTextureManager().release(oldest.getValue()); iterator.remove();
+                    boolean removed = false;
+                    while (iterator.hasNext()) {
+                        var oldest = iterator.next();
+                        if (System.currentTimeMillis() - LAST_USED.getOrDefault(oldest.getKey(), 0L) < 5000) continue;
+                        TEXTURE_BYTES.remove(oldest.getKey()); LAST_USED.remove(oldest.getKey());
+                        Minecraft.getInstance().getTextureManager().release(oldest.getValue()); iterator.remove(); removed = true; break;
+                    }
+                    if (!removed) break;
                 }
             } catch (Exception e) {
                 if (texture != null) texture.close();
