@@ -1,0 +1,2 @@
+package com.tr1nity.stationsticker.neoforge.compat;
+public record RegisteredValue<T>(java.util.function.Supplier<T> supplier) implements java.util.function.Supplier<T> { public T get(){return supplier.get();} }

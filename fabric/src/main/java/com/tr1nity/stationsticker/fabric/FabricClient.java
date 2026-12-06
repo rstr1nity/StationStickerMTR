@@ -5,6 +5,7 @@ import com.tr1nity.stationsticker.client.*;import com.tr1nity.stationsticker.reg
 public final class FabricClient implements ClientModInitializer {
  @Override public void onInitializeClient(){
   FabricClientSmoke.install();
+  FabricDiagramSmoke.install();
   BlockEntityRendererRegistry.register(ModBlockEntities.STATION_STICKER.get(),StationStickerRenderer::new);
   BlockEntityRendererRegistry.register(ModBlockEntities.LINE_SCHEME.get(),LineSchemeRenderer::new);
   BlockEntityRendererRegistry.register(ModBlockEntities.ARRIVAL_DISPLAY.get(),ArrivalDisplayRenderer::new);
@@ -13,7 +14,7 @@ public final class FabricClient implements ClientModInitializer {
   BlockEntityRendererRegistry.register(ModBlockEntities.INFO_DISPLAY.get(),InfoDisplayRenderer::new);
   BlockEntityRendererRegistry.register(ModBlockEntities.NETWORK_MAP.get(),NetworkMapRenderer::new);
   BlockEntityRendererRegistry.register(ModBlockEntities.VERTICAL_LINE.get(),VerticalLineRenderer::new);
-  ClientTickEvents.END_CLIENT_TICK.register(client->SPBDynamicTextureCache.instance.tick());
+  ClientTickEvents.END_CLIENT_TICK.register(client->{SPBDynamicTextureCache.instance.tick();VerticalLineRenderer.tick();});
   ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->{NetworkMapCache.reset();VerticalLineRenderer.reset();});
   ClientPlayNetworking.registerGlobalReceiver(ModNetwork.MAP,(payload,context)->context.client().execute(()->payload.packet().handle(()->new com.tr1nity.stationsticker.fabric.compat.PacketContext.Context(null))));
   net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.STATION_STICKER.get(),net.minecraft.client.renderer.RenderType.translucent());

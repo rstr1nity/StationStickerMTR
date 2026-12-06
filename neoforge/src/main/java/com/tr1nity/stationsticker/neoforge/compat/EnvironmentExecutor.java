@@ -1,0 +1,2 @@
+package com.tr1nity.stationsticker.neoforge.compat;
+public final class EnvironmentExecutor {public static void unsafeRunWhenOn(EnvironmentType type,java.util.function.Supplier<Runnable> action){if(net.neoforged.fml.loading.FMLEnvironment.dist==net.neoforged.api.distmarker.Dist.CLIENT)action.get().run();}}

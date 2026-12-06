@@ -6,9 +6,26 @@ import java.util.*;
 
 /** Shared ordered services and stop status for navigation displays. */
 public final class NavigationRoutes {
+    private static final Map<Long,List<SimplifiedRoute>> PLATFORM_ROUTES = new HashMap<>();
+    private static long checked;
+    private static Object world;
+    public static void reset() { PLATFORM_ROUTES.clear(); world = null; checked = 0; }
     private NavigationRoutes(){}
     public static List<SimplifiedRoute> atPlatform(long platform){
-        return atPlatform(new ArrayList<>(MinecraftClientData.getInstance().simplifiedRoutes),platform);
+        long now = System.nanoTime() / 1_000_000;
+        Object currentWorld = net.minecraft.client.Minecraft.getInstance().level;
+        if (world != currentWorld || now - checked >= 1000) {
+            world = currentWorld; checked = now; PLATFORM_ROUTES.clear();
+            var routes = new ArrayList<>(MinecraftClientData.getInstance().simplifiedRoutes);
+            routes.sort(Comparator.comparingLong(SimplifiedRoute::getId));
+            for (var route : routes) {
+                Set<Long> seen = new HashSet<>();
+                for (var stop : route.getPlatforms()) if (seen.add(stop.getPlatformId()))
+                    PLATFORM_ROUTES.computeIfAbsent(stop.getPlatformId(), id -> new ArrayList<>()).add(route);
+            }
+            PLATFORM_ROUTES.replaceAll((id, values) -> List.copyOf(values));
+        }
+        return PLATFORM_ROUTES.getOrDefault(platform, List.of());
     }
     public static List<SimplifiedRoute> atPlatform(List<SimplifiedRoute> routes,long platform){return routes.stream().filter(r->r.getPlatformIndex(platform)>=0).sorted(Comparator.comparingLong(SimplifiedRoute::getId)).toList();}
     public static Map<String,List<SimplifiedRoute>> destinations(List<SimplifiedRoute> routes,long platform){

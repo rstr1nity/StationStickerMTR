@@ -138,7 +138,7 @@ public final class DirectionSignBoard {
     }
     private static void drawPlatform(SlideCanvas canvas,Side chosen,float x0,float x1,boolean right){
         var groups=new java.util.LinkedHashMap<String,java.util.List<Side>>();
-        com.tr1nity.stationsticker.client.NavigationRoutes.destinations(new java.util.ArrayList<>(MinecraftClientData.getInstance().simplifiedRoutes),chosen.platformId)
+        com.tr1nity.stationsticker.client.NavigationRoutes.destinations(com.tr1nity.stationsticker.client.NavigationRoutes.atPlatform(chosen.platformId),chosen.platformId)
                 .forEach((key,routes)->{var variants=new java.util.ArrayList<Side>();routes.forEach(r->variants.add(new Side(r,r.getPlatformIndex(chosen.platformId),chosen.platformId)));groups.put(key,variants);});
         if(groups.isEmpty()){drawNoBoarding(canvas,x0,x1,right);return;}
         float column=(x1-x0)/groups.size();int i=0;

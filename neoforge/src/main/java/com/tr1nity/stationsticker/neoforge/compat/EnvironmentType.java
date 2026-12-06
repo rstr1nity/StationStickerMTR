@@ -1,0 +1,1 @@
+package com.tr1nity.stationsticker.neoforge.compat; public enum EnvironmentType {CLIENT}

@@ -1,0 +1,53 @@
+plugins { id 'net.neoforged.moddev' }
+def shared=new Properties(); file('../gradle.properties').withInputStream { shared.load(it) }
+version=shared.mod_version+'+'+shared.minecraft_version
+group=shared.mod_group_id
+base { archivesName='StationStickerMTR-NeoForge' }
+java { toolchain.languageVersion=JavaLanguageVersion.of(21) }
+repositories { maven { url='https://api.modrinth.com/maven' }; mavenCentral() }
+neoForge { version=neoforge_version; mods { stationsticker { sourceSet sourceSets.main } }; runs { client { client() }; server { server(); programArgument '--nogui' } } }
+dependencies { implementation "maven.modrinth:minecraft-transit-railway:NEOFORGE-${neoforge_mtr_version}+${shared.minecraft_version}" }
+def generated=layout.buildDirectory.dir('generated/shared')
+tasks.register('prepareSharedSources') {
+ inputs.dir('../src/main/java'); outputs.dir(generated)
+ doLast { def target=generated.get().asFile; delete target; fileTree('../src/main/java').matching { exclude '**/StationStickerMod.java','**/ClientModEvents.java','**/ClientCacheEvents.java','**/network/ModNetwork.java' }.each { source -> def rel=file('../src/main/java').toPath().relativize(source.toPath()).toString(); def dest=new File(target,rel); dest.parentFile.mkdirs(); def text=source.getText('UTF-8').replace('javax.annotation.Nullable','org.jetbrains.annotations.Nullable')
+   ['net.minecraftforge.registries.DeferredRegister':'com.tr1nity.stationsticker.neoforge.compat.RegistrationQueue',
+    'net.minecraftforge.registries.RegistryObject':'com.tr1nity.stationsticker.neoforge.compat.RegisteredValue',
+    'net.minecraftforge.registries.ForgeRegistries':'com.tr1nity.stationsticker.neoforge.compat.GameRegistries',
+    'net.minecraftforge.network.NetworkEvent':'com.tr1nity.stationsticker.neoforge.compat.PacketContext',
+    'net.minecraftforge.network.PacketDistributor':'com.tr1nity.stationsticker.neoforge.compat.PacketTargets',
+    'net.minecraftforge.fml.DistExecutor':'com.tr1nity.stationsticker.neoforge.compat.EnvironmentExecutor',
+    'net.minecraftforge.api.distmarker.Dist':'com.tr1nity.stationsticker.neoforge.compat.EnvironmentType'].each { a,b -> text=text.replace(a,b) }
+   ['DeferredRegister':'RegistrationQueue','RegistryObject':'RegisteredValue','ForgeRegistries':'GameRegistries','NetworkEvent.Context':'PacketContext.Context','PacketDistributor':'PacketTargets','DistExecutor':'EnvironmentExecutor','Dist.CLIENT':'EnvironmentType.CLIENT'].each { a,b -> text=text.replace(a,b) }
+   text=text.replaceAll(/@Override\s+(public AABB getRenderBoundingBox)/, '$1')
+   def entityType=['VerticalLineRenderer.java':'VerticalLineBlockEntity','NetworkMapRenderer.java':'NetworkMapBlockEntity','LineSchemeRenderer.java':'LineSchemeEntity','StationStickerRenderer.java':'StationStickerBlockEntity','WideDisplayRenderer.java':'T'][source.name]
+   if(entityType!=null && rel.contains('client')) {
+    int end=text.lastIndexOf('}')
+    text=text.substring(0,end)+'\n    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox('+entityType+' entity) { return DisplayRenderBounds.of(entity); }\n'+text.substring(end)
+   }
+   dest.setText(text,'UTF-8') } }
+}
+sourceSets.main.java.srcDir(generated)
+sourceSets.main.resources { srcDir('../src/main/resources'); exclude 'META-INF/mods.toml' }
+compileJava.dependsOn prepareSharedSources
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8' }
+neoForge.runs.client {
+ if(project.hasProperty('testWorld')) {
+  programArgument '--quickPlaySingleplayer'
+  programArgument project.property('testWorld').toString()
+ }
+ gameDirectory=file(project.findProperty('smokeClient')=='true' ? 'run-smoke-client' : project.findProperty('diagramSmoke')=='true' ? 'run-diagram-smoke' : 'run-client')
+ systemProperty 'stationsticker.smokeClient',project.findProperty('smokeClient') ?: 'false'
+ systemProperty 'stationsticker.diagramSmoke',project.findProperty('diagramSmoke') ?: 'false'
+}
+neoForge.runs.server {
+ gameDirectory=file('run-smoke-server')
+ systemProperty 'stationsticker.smoke',project.findProperty('smoke') ?: 'false'
+}
+processResources {
+ inputs.property 'mod_version',project.version
+ filesMatching('META-INF/neoforge.mods.toml') { expand(mod_version:project.version) }
+ filesMatching('pack.mcmeta') { expand(mod_id:shared.mod_id,mod_version:shared.mod_version) }
+ filesMatching('data/stationsticker/recipe/*.json') { filter { line -> line.replace('forge:', 'stationsticker:') } }
+}
+jar.manifest.attributes('Implementation-Version':project.version)

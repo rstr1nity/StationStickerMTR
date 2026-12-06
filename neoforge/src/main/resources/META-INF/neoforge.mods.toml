@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="stationsticker"
+version="${mod_version}"
+displayName="Station Sticker"
+authors="Tr1nity"
+description='''Station signs, arrivals and network maps for MTR.'''
+[[dependencies.stationsticker]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.stationsticker]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.stationsticker]]
+modId="mtr"
+type="required"
+versionRange="[4.1.0-beta.2,4.2)"
+ordering="AFTER"
+side="BOTH"
