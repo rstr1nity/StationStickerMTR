@@ -26,6 +26,10 @@ import java.util.List;
 // Информационный экран: слайды погоды и станции со сменой и переходами (SlideShow)
 public class InfoDisplayRenderer extends WideDisplayRenderer<InfoDisplayBlockEntity> {
 
+    private record CachedSlide(StationSlide slide, long checked) {}
+    private final java.util.Map<Long, CachedSlide> stationSlides = new java.util.HashMap<>();
+    private java.lang.ref.WeakReference<Level> cachedWorld = new java.lang.ref.WeakReference<>(null);
+
     public InfoDisplayRenderer(BlockEntityRendererProvider.Context context) {
     }
 
@@ -43,6 +47,7 @@ public class InfoDisplayRenderer extends WideDisplayRenderer<InfoDisplayBlockEnt
     protected void drawContent(InfoDisplayBlockEntity entity, SlideCanvas canvas, boolean back) {
         Level level = entity.getLevel();
         if (level == null) return;
+        if (cachedWorld.get() != level) { cachedWorld = new java.lang.ref.WeakReference<>(level); stationSlides.clear(); }
         BlockPos pos = entity.getBlockPos();
         float partialTick = Minecraft.getInstance().getFrameTime();
         double time = level.getGameTime() + partialTick;
@@ -63,7 +68,10 @@ public class InfoDisplayRenderer extends WideDisplayRenderer<InfoDisplayBlockEnt
     }
 
     // Линии, которые останавливаются на этой станции (по одной на цвет)
-    private static StationSlide stationSlide(Station station) {
+    private StationSlide stationSlide(Station station) {
+        long now = System.nanoTime() / 1_000_000;
+        var cached = stationSlides.get(station.getId());
+        if (cached != null && now - cached.checked() < 1000) return cached.slide();
         IntArrayList colors = new IntArrayList();
         List<String> numbers = new ArrayList<>();
         for (SimplifiedRoute route : MinecraftClientData.getInstance().simplifiedRoutes) {
@@ -76,6 +84,9 @@ public class InfoDisplayRenderer extends WideDisplayRenderer<InfoDisplayBlockEnt
                 }
             }
         }
-        return new StationSlide(station.getName(), colors, numbers);
+        var slide = new StationSlide(station.getName(), colors, numbers);
+        stationSlides.put(station.getId(), new CachedSlide(slide, now));
+        stationSlides.values().removeIf(s -> now - s.checked() > 10_000);
+        return slide;
     }
 }

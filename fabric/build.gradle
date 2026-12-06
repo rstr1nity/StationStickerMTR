@@ -57,6 +57,10 @@ loom { runs { client { runDir('run-client') }; server { runDir('run-server') } }
 loom.runs.server { vmArg "-Dstationsticker.smoke=${project.findProperty('smoke') ?: 'false'}" }
 
 loom.runs.client { vmArg "-Dstationsticker.smokeClient=${project.findProperty('smokeClient') ?: 'false'}" }
+loom.runs.client {
+ vmArg "-Dstationsticker.diagramSmoke=${project.findProperty('diagramSmoke') ?: 'false'}"
+ if(project.findProperty('diagramSmoke')=='true') runDir('run-diagram-smoke')
+}
 
 // Isolated Fabric debugger, never conflicts with the Forge client ports.
 loom.runs.client {

@@ -10,6 +10,13 @@ import javax.annotation.Nullable;
 
 // Поиск платформы MTR по позиции блока: общий для схемы линии и экранов
 public final class PlatformLocator {
+    private record CachedPlatform(Platform platform, long checked) {}
+    private static final java.util.Map<BlockPos, CachedPlatform> PLATFORMS = new java.util.HashMap<>();
+    private record CachedStation(Station station, long checked) {}
+    private static final java.util.Map<BlockPos, CachedStation> STATIONS = new java.util.HashMap<>();
+    private static Object world;
+    private static long cleaned;
+    public static void reset() { PLATFORMS.clear(); STATIONS.clear(); world = null; }
 
     private PlatformLocator() {
     }
@@ -18,10 +25,16 @@ public final class PlatformLocator {
     // и «первая в радиусе» могла оказаться платформой другого направления
     @Nullable
     public static Platform findPlatformAt(BlockPos pos) {
+        Object currentWorld = net.minecraft.client.Minecraft.getInstance().level;
+        if (world != currentWorld) { PLATFORMS.clear(); STATIONS.clear(); world = currentWorld; }
+        long now = System.nanoTime() / 1_000_000;
+        var cached = PLATFORMS.get(pos);
+        if (cached != null && now - cached.checked() < 1000) return cached.platform();
         Station station = findStationAt(pos);
-        if (station == null) return null;
-
-        return findPlatformIn(MinecraftClientData.getInstance().platforms,station,pos);
+        Platform platform = station == null ? null : findPlatformIn(MinecraftClientData.getInstance().platforms,station,pos);
+        PLATFORMS.put(pos.immutable(), new CachedPlatform(platform, now));
+        if (now - cleaned > 1000) { cleaned = now; PLATFORMS.values().removeIf(p -> now - p.checked() > 10_000); }
+        return platform;
     }
     public static Platform findPlatformIn(java.util.Collection<Platform> platforms,Station station,BlockPos pos){
         Platform nearest = null;
@@ -39,6 +52,17 @@ public final class PlatformLocator {
 
     @Nullable
     public static Station findStationAt(BlockPos pos) {
+        Object currentWorld = net.minecraft.client.Minecraft.getInstance().level;
+        if (world != currentWorld) { PLATFORMS.clear(); STATIONS.clear(); world = currentWorld; }
+        long now = System.nanoTime() / 1_000_000;
+        var cached = STATIONS.get(pos);
+        if (cached != null && now - cached.checked() < 1000) return cached.station();
+        Station station = locateStation(pos);
+        STATIONS.put(pos.immutable(), new CachedStation(station, now));
+        STATIONS.values().removeIf(s -> now - s.checked() > 10_000);
+        return station;
+    }
+    private static Station locateStation(BlockPos pos) {
         // Sample the occupied column of a three-block stand and the one-block sign margin.
         // No unbounded nearest-station fallback: do not silently select another station.
         for(int y:new int[]{0,1,2,3,-1})for(int[] offset:new int[][]{{0,0},{1,0},{-1,0},{0,1},{0,-1}}){
