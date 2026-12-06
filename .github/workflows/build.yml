@@ -20,6 +20,11 @@ jobs:
             directory: fabric
             gradle_args: -PtargetMinecraft=1.20.4
             artifact_path: fabric/build-1.20.4/libs/*.jar
+          - loader: Forge-1.20.4
+            directory: .
+            gradle_command: ./fabric/gradlew
+            gradle_project: forge-1.20.4
+            artifact_path: forge-1.20.4/build/libs/*.jar
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -35,7 +40,7 @@ jobs:
 
       - name: Build ${{ matrix.loader }}
         working-directory: ${{ matrix.directory }}
-        run: ./gradlew build ${{ matrix.gradle_args }}
+        run: ${{ matrix.gradle_command || './gradlew' }} ${{ matrix.gradle_project && format('-p {0}', matrix.gradle_project) || '' }} build ${{ matrix.gradle_args }}
 
       - uses: actions/upload-artifact@v4
         with:

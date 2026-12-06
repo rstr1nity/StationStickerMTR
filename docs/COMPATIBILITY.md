@@ -1,28 +1,33 @@
-# Совместимость по API, а не только по метаданным
+# Совместимость и проверки
 
-Аудит 2026-12-02. Пользователь подтвердил открытие исправленных меню на 1.20.4.
+Проверка 2026-12-06. На Modrinth и CurseForge опубликованы восемь сборок 2.1.1. Два новых порта и оптимизации ниже пока являются локальными изменениями следующего выпуска: релизные файлы не подготовлены к публикации.
 
-## Проверенные сборочные цели
+| Minecraft | Fabric | Forge / NeoForge |
+| --- | --- | --- |
+| 1.19.2 | Есть, оптимизации собраны | Forge: есть, оптимизации собраны |
+| 1.19.4 | Есть, оптимизации собраны | Forge: есть, оптимизации собраны |
+| 1.20.1 | Есть, оптимизации собраны | Forge: есть, оптимизации собраны |
+| 1.20.4 | Есть, оптимизации собраны | Новый Forge-порт: автопроверки PASS, пользователь подтвердил в игре 2026-12-06 |
+| 1.21.1 | Есть, оптимизации собраны | Новый NeoForge-порт: build, меню, сервер и кеш PASS |
 
-- Fabric 1.20.1: Java 17, MTR 4.0.5. Отдельный JAR.
-- Fabric 1.20.4: Java 17, MTR 4.0.5. `fabric/gradlew build "-PtargetMinecraft=1.20.4"` (из папки fabric без префикса fabric/). JAR в `fabric/build-1.20.4/libs/`.
-- Forge 1.20.1: отдельная исходная сборка. Проверки Fabric не означают проверки Forge 1.20.4.
-- Fabric 1.21.1: отдельная ветка `feature/1.21.1-fabric`, Java 21, MTR 4.1.0-beta.2. Пока в разработке.
-- 1.19.2 и 1.19.4 требуют отдельных адаптаций. Непрерывный диапазон 1.19.2–1.19.4 нельзя объявлять: для 1.19.3 нет MTR 4.
+У MTR 1.21.1 есть Fabric и NeoForge; сборки Forge для этой версии MTR нет. Не подменять NeoForge меткой Forge. Для каждой пары Minecraft/загрузчик используется отдельный JAR. Оптимизации вертикальных диаграмм, схем и поиска платформ включены в общие исходники соответствующих веток.
 
-Для 1.20.2/3/5/6 в официальном списке MTR нет соответствующих сборок MTR 4.0.5. Не назначать эти версии опубликованным файлам только потому, что загрузчик допускает запуск.
+## Сборка новых портов
 
-## Выявленные изменения
+- Forge 1.20.4: из основной ветки выполнить `./fabric/gradlew -p forge-1.20.4 build`, Java 17, Forge 49.2.13, MTR FORGE-4.0.5+1.20.4. Запуск — `Forge-1.20.4.cmd`.
+- NeoForge 1.21.1: из ветки 1.21.1 выполнить `./fabric/gradlew -p neoforge build`, Java 21, NeoForge 21.1.209, MTR NEOFORGE-4.1.0-beta.2+1.21.1. Запуск — `NeoForge-1.21.1.cmd`.
+- Оба новых порта генерируют loader-specific исходники из общей папки `src/main/java`. Править файлы в `build/generated` не нужно.
 
-- 1.19.3: реестры, творческие вкладки, JOML, Button builder.
-- 1.19.4: Font.DisplayMode и биомы.
-- 1.20.4 относительно 1.20.1: Screen.renderBackground, mouseScrolled (4 double), FriendlyByteBuf.writeNbt(Tag), playerWillDestroy с результатом BlockState, getCloneItemStack(LevelReader), BaseEntityBlock.codec. Отдельная цель 1.20.4 адаптирует эти вызовы при сборке.
-- 1.20.5: Java 21, typed CustomPayload и registry-aware NBT.
-- 1.21: новый vertex API, ResourceLocation factories, singular data paths.
-- MTR 4.1: удалены org.mtr.mod и org.mtr.mapping.holder; требуется нативная интеграция.
+## Проверки
 
-## Проверки действий
+У всех восьми прежних целей прошли сборки после оптимизации. В Forge 1.19.2/1.19.4/1.20.1 также прошли проверки изображений и согласованности маршрутов. Клиентский тест кеша проверяет 32 одинаковых стенда, девять разных диаграмм, стабильность GPU-текстур и очистку неиспользуемой памяти.
 
-На Fabric 1.20.1 и 1.20.4 прошли build, клиентский и серверный smoke: отрисовка пяти меню, вызов прокрутки через Screen API, сериализация пакета и настроек block entity, разрушение частей четырёх типов блоков, восемь рецептов и рендереров. Эти проверки не заменяют полноценный игровой и многопользовательский прогон.
+Для новых портов доступны `runClient -PsmokeClient=true`, `runClient -PdiagramSmoke=true`, `runServer -Psmoke=true`. Smoke использует отдельные игровые папки, не затрагивая проверочные миры пользователя. Успех подтверждается строками PASS в логах, а не только exit code Gradle. Это не заменяет проверку всех игровых и многопользовательских сценариев.
 
-Источники: https://fabricmc.net/2022/11/24/1193.html ; https://fabricmc.net/2023/03/01/1194.html ; https://fabricmc.net/2024/04/19/1205.html ; https://fabricmc.net/2024/05/31/121.html ; https://api.modrinth.com/v2/project/minecraft-transit-railway/version . Сигнатуры дополнительно проверены javap по реальным JAR Minecraft.
+## Ограничения версий
+
+Для 1.19.3 и 1.20.2/3/5/6 нет соответствующих официальных сборок MTR 4 для наших целей. Старые широкие отметки совместимости на площадке не являются основанием для новых портов.
+
+Подтверждённые API-переходы: 1.19.3 — реестры, вкладки, JOML; 1.19.4 — Font.DisplayMode и биомы; 1.20.4 — Screen.renderBackground, mouseScrolled, BaseEntityBlock.codec, playerWillDestroy и NBT; 1.21 — typed payload/StreamCodec, registry-aware NBT, vertex API, ResourceLocation factories и пути datapack. MTR 4.1 удаляет org.mtr.mod и org.mtr.mapping.holder.
+
+Источники: https://api.modrinth.com/v2/project/minecraft-transit-railway/version ; https://www.curseforge.com/minecraft/mc-mods/station-sticker/files/all ; https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml ; исходные JAR Forge 49.2.13 и NeoForge 21.1.209.

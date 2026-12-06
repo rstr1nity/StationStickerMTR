@@ -1,0 +1,2 @@
+pluginManagement { repositories { gradlePluginPortal(); maven { url='https://maven.minecraftforge.net/' } } }
+rootProject.name='StationStickerMTR-Forge-1.20.4'

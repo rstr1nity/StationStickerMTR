@@ -26,6 +26,9 @@ public class SPBDynamicTextureCache implements IGui {
     private final MessageQueue<Runnable> resourceRegistryQueue = new MessageQueue<>();
     private final Object2LongArrayMap<Identifier> deletedResources = new Object2LongArrayMap<>();
 
+    private record Version(long hash, long checked) {}
+    private final java.util.Map<Long, Version> routeVersions = new java.util.HashMap<>();
+
     public static SPBDynamicTextureCache instance = new SPBDynamicTextureCache();
 
     private static final int COOLDOWN_TIME = 10000;
@@ -39,15 +42,18 @@ public class SPBDynamicTextureCache implements IGui {
     }
 
     public void refresh() {
+        routeVersions.clear();
         Init.LOGGER.debug("Refreshing dynamic resources; {} textures in memory; {} textures queued to be destroyed", dynamicResources.size(), deletedResources.size());
         dynamicResources.values().forEach(dynamicResource -> dynamicResource.needsRefresh = true);
         generatingResources.clear();
     }
 
     public void tick() {
+        NetworkMapCache.tick();
         resourceRegistryQueue.process(Runnable::run);
         final ObjectArrayList<String> keysToRemove = new ObjectArrayList<>();
         final long currentTimeMillis = System.currentTimeMillis();
+        routeVersions.values().removeIf(v -> currentTimeMillis - v.checked() > COOLDOWN_TIME);
         dynamicResources.forEach((checkKey, checkDynamicResource) -> {
             if (checkDynamicResource.expiryTime < currentTimeMillis) {
                 checkDynamicResource.remove();
@@ -93,7 +99,12 @@ public class SPBDynamicTextureCache implements IGui {
      * Если этот хэш изменится, значит, схему нужно перерисовать.
      */
     private long generateDataVersion(long platformId) {
-        long hash=0xcbf29ce484222325L;for(char c:NavigationRoutes.signature(platformId).toCharArray()){hash^=c;hash*=0x100000001b3L;}return hash;
+        long now = System.currentTimeMillis();
+        var previous = routeVersions.get(platformId);
+        if (previous != null && now - previous.checked() < 1000) return previous.hash();
+        long hash=0xcbf29ce484222325L;for(char c:NavigationRoutes.signature(platformId).toCharArray()){hash^=c;hash*=0x100000001b3L;}
+        routeVersions.put(platformId, new Version(hash, now));
+        return hash;
     }
     // ================== КОНЕЦ ИЗМЕНЕНИЙ ==================
 

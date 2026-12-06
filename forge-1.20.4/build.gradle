@@ -1,0 +1,70 @@
+plugins { id 'net.minecraftforge.gradle' version '[6.0.16,6.2)' }
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+group=shared.mod_group_id
+version=shared.mod_version+'+'+minecraft_version
+base { archivesName='StationStickerMTR-Forge' }
+java.toolchain.languageVersion=JavaLanguageVersion.of(17)
+repositories { maven { url='https://api.modrinth.com/maven' }; mavenCentral() }
+minecraft {
+ mappings channel:'official',version:minecraft_version
+ runs {
+  client {
+   workingDirectory project.file(project.findProperty('smokeClient')=='true' ? 'run-smoke-client' : 'run-client')
+   property 'mixin.env.remapRefMap','true'
+   property 'mixin.env.refMapRemappingFile',"${projectDir}/build/createSrgToMcp/output.srg"
+   property 'stationsticker.smokeClient',project.findProperty('smokeClient') ?: 'false'
+   property 'stationsticker.diagramSmoke',project.findProperty('diagramSmoke') ?: 'false'
+   if(project.findProperty('diagramSmoke')=='true') workingDirectory project.file('run-diagram-smoke')
+   mods { stationsticker { source sourceSets.main } }
+  }
+ }
+}
+dependencies {
+ minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+ implementation fg.deobf("maven.modrinth:minecraft-transit-railway:${mtr_maven_version}")
+}
+def generated=layout.buildDirectory.dir('generated/shared')
+tasks.register('prepareSharedSources') {
+ inputs.dir('../src/main/java');outputs.dir(generated)
+ doLast {
+  def target=generated.get().asFile;delete target
+  fileTree('../src/main/java').matching { exclude '**/network/ModNetwork.java' }.each { source ->
+   def relative=file('../src/main/java').toPath().relativize(source.toPath()).toString()
+   def dest=new File(target,relative);dest.parentFile.mkdirs()
+   def text=source.getText('UTF-8')
+   if(relative.endsWith('StationStickerMod.java')) text=text.replace('ModNetwork.register();','ModNetwork.register(); com.tr1nity.stationsticker.forge.ForgeSmokeChecks.install();')
+   text=text.replace('getCloneItemStack(BlockGetter level,', 'getCloneItemStack(net.minecraft.world.level.LevelReader level,')
+   text=text.replace('extends BaseEntityBlock {', 'extends BaseEntityBlock {\n    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec(){return com.mojang.serialization.MapCodec.unit(() -> this);}')
+   text=text.replace('public void playerWillDestroy(', 'public BlockState playerWillDestroy(').replace('        super.playerWillDestroy(level, pos, state, player);','        return super.playerWillDestroy(level, pos, state, player);')
+   text=text.replace('mouseScrolled(double mouseX, double mouseY, double delta)', 'mouseScrolled(double mouseX, double mouseY, double horizontalDelta, double delta)')
+   text=text.replace('import net.minecraftforge.network.NetworkEvent;', 'import net.minecraftforge.event.network.CustomPayloadEvent;').replace('NetworkEvent.Context','CustomPayloadEvent.Context')
+   text=text.replace('PacketDistributor.PLAYER.with(() -> player)', 'PacketDistributor.PLAYER.with(player)').replace('PacketDistributor.PLAYER.with(() -> recipient)', 'PacketDistributor.PLAYER.with(recipient)')
+   dest.setText(text,'UTF-8')
+  }
+ }
+}
+sourceSets.main.java.srcDir(generated)
+sourceSets.main.resources.srcDir('../src/main/resources')
+// Forge scans a single physical mod root in dev runs.
+sourceSets.main.output.resourcesDir=layout.buildDirectory.dir('classes/java/main').get().asFile
+processResources.destinationDir=sourceSets.main.output.resourcesDir
+compileJava.dependsOn prepareSharedSources
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8' }
+processResources {
+ def props=[mod_id:shared.mod_id,mod_version:shared.mod_version,resource_pack_format:resource_pack_format,data_pack_format:data_pack_format,minecraft_version_range:minecraft_version_range,forge_version_range:forge_version_range,loader_version_range:loader_version_range,mtr_version_range:mtr_version_range]
+ inputs.properties props
+ filesMatching(['META-INF/mods.toml','pack.mcmeta']) { expand props }
+}
+jar.finalizedBy('reobfJar')
+
+minecraft.runs {
+ server {
+  workingDirectory project.file('run-smoke-server')
+  property 'stationsticker.smoke',project.findProperty('smoke') ?: 'false'
+  property 'mixin.env.remapRefMap','true'
+  property 'mixin.env.refMapRemappingFile',"${projectDir}/build/createSrgToMcp/output.srg"
+  args '--nogui'
+  mods { stationsticker { source sourceSets.main } }
+ }
+}
